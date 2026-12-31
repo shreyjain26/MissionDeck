@@ -1,8 +1,11 @@
 import { Suspense, lazy } from 'react'
 import styles from './App.module.css'
 import ApiStatus from './cockpit/ApiStatus'
-import ConstellationToggle from './cockpit/ConstellationToggle'
-import ViewPicker from './cockpit/ViewPicker'
+import ConstellationPicker from './cockpit/ConstellationPicker'
+import DestinationButtons from './cockpit/DestinationButtons'
+import FlightPad from './cockpit/FlightPad'
+import FlightStatus from './cockpit/FlightStatus'
+import Warning from './cockpit/Warning'
 import ErrorBoundary from './ErrorBoundary'
 import Scene from './scene/Scene'
 
@@ -22,9 +25,12 @@ export default function App() {
       <ErrorBoundary fallback={sceneError}>
         <Scene />
       </ErrorBoundary>
+      <FlightStatus />
+      <Warning />
+      <FlightPad />
       <div className={styles.bar}>
-        <ViewPicker />
-        <ConstellationToggle />
+        <DestinationButtons />
+        <ConstellationPicker />
         <ApiStatus />
       </div>
       {DebugPanel && (

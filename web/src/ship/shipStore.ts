@@ -1,37 +1,89 @@
+import { Quaternion, Vector3 } from 'three'
 import { create } from 'zustand'
-import type { Position } from '../world/coords'
-import { VIEWS, type View } from '../world/views'
-import { changeAltitude, orbitAround } from './orbit'
+import type { MutablePosition } from '../world/coords'
+import { type Destination, getDestination } from '../world/destinations'
+import { type Trip, planTrip } from './autopilot'
+import { directionTo, faceDirection } from './facing'
+import { hazardsAlong } from './hazards'
+import type { Rebound } from './safety'
 
-type ShipState = {
-  positionKm: Position // the ship's one true position, measured from the Sun
-  lookAtKm: Position // what the ship is facing
-  targetRadiusKm: number | null // set when it faces a body; null when it faces open sky
-  jumpTo: (view: View) => void
-  orbit: (east: number, north: number) => void
-  changeAltitude: (factor: number) => void
+export type Mode = 'free' | 'autopilot' | 'rebound'
+
+export type ShipState = {
+  // These change every frame, in place, so moving creates no garbage and redraws no panels.
+  // Read them with useShipStore.getState(). Only stepShip.ts writes to them.
+  positionKm: MutablePosition // the ship's one true position, measured from the Sun
+  velocityKmS: MutablePosition
+  orientation: Quaternion
+  spin: Vector3 // how fast it is turning: pitch, yaw, roll, in radians per second
+  live: { warp: number; shake: number; speedKmS: number } // warp and shake go from 0 to 1
+
+  // These change now and then, and panels can subscribe to them.
+  mode: Mode
+  trip: Trip | null // only in autopilot mode
+  rebound: Rebound | null // only in rebound mode
+  orbiting: Destination | null // the body the ship is circling
+  arrived: Destination | null // set on arrival; Phase 6 starts the mission audio from this
+  warning: string | null // what the ship is too close to
+  cabinLights: boolean
+
+  flyTo: (destination: Destination) => void
+  skipTrip: () => void
+  takeControl: () => void // stops a trip, or stops circling a body
+  toggleCabinLights: () => void
 }
 
-// The only place that knows where the ship is. Phase 3 adds speed and flight modes.
-export const useShipStore = create<ShipState>((set) => ({
-  positionKm: VIEWS[0].positionKm,
-  lookAtKm: VIEWS[0].lookAtKm,
-  targetRadiusKm: VIEWS[0].targetRadiusKm,
-  jumpTo: ({ positionKm, lookAtKm, targetRadiusKm }) =>
-    set({ positionKm, lookAtKm, targetRadiusKm }),
-  orbit: (east, north) =>
-    set((ship) => ({ positionKm: orbitAround(ship.positionKm, ship.lookAtKm, east, north) })),
-  changeAltitude: (factor) =>
-    set((ship) =>
-      ship.targetRadiusKm === null
-        ? ship
-        : {
-            positionKm: changeAltitude(
-              ship.positionKm,
-              ship.lookAtKm,
-              ship.targetRadiusKm,
-              factor,
-            ),
-          },
-    ),
+/** A ship waiting above Earth. */
+function newShip() {
+  const earth = getDestination('earth')
+  const orientation = new Quaternion()
+  faceDirection(directionTo(earth.arrivalKm, earth.lookAtKm, new Vector3()), orientation)
+  return {
+    positionKm: [...earth.arrivalKm] as MutablePosition,
+    velocityKmS: [0, 0, 0] as MutablePosition,
+    orientation,
+    spin: new Vector3(),
+    live: { warp: 0, shake: 0, speedKmS: 0 },
+    mode: 'free' as Mode,
+    trip: null,
+    rebound: null,
+    orbiting: earth,
+    arrived: earth,
+    warning: null,
+    cabinLights: false,
+  }
+}
+
+// The only place that knows where the ship is and what it's doing.
+export const useShipStore = create<ShipState>((set, get) => ({
+  ...newShip(),
+
+  flyTo: (destination) => {
+    const ship = get()
+    if (ship.mode === 'rebound') return // safety first
+    ship.velocityKmS.fill(0)
+    ship.spin.set(0, 0, 0)
+    set({
+      mode: 'autopilot',
+      trip: planTrip(ship, destination, hazardsAlong(ship.positionKm, destination.arrivalKm)),
+      orbiting: null,
+      arrived: null,
+    })
+  },
+  skipTrip: () => {
+    const { trip } = get()
+    if (trip) trip.secondsIn = Infinity // the next frame arrives
+  },
+  takeControl: () => {
+    const ship = get()
+    if (ship.mode === 'rebound') return
+    ship.live.warp = 0
+    set({ mode: 'free', trip: null, orbiting: null, arrived: null })
+  },
+  toggleCabinLights: () => set((ship) => ({ cabinLights: !ship.cabinLights })),
 }))
+
+/** Puts the ship back at the start. */
+export function resetShip(): void {
+  useShipStore.setState(newShip())
+}

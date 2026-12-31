@@ -13,6 +13,7 @@ vi.mock('@react-three/postprocessing', () => ({
 }))
 
 test('keeps the stars in their own scene, moving the opposite way to the ship', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
   useShipStore.setState({ positionKm: [3 * KM_PER_PARSEC, 0, 0] })
   const renderer = await create(
     <Layers stars={<object3D name="star" />}>

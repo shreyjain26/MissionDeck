@@ -14,7 +14,8 @@ from pipeline.constellations import (
     write_constellations,
 )
 from pipeline.download import fetch
-from pipeline.sites import write_sites
+from pipeline.routes import build_routes, write_routes
+from pipeline.sites import SITES, write_sites
 from pipeline.stars import load_catalogue, select_stars, write_stars
 from pipeline.textures import write_textures
 from pipeline.transcript import build_mission, to_seconds, write_mission
@@ -38,9 +39,11 @@ def build(raw_dir: Path = RAW_DIR, out_dir: Path = OUT_DIR) -> None:
     write_constellations(constellations, out_dir)
     print(f"Constellations: {len(constellations)}")
 
-    write_bodies(build_bodies(fetch(download.EPHEMERIS, raw_dir)), out_dir)
+    bodies = build_bodies(fetch(download.EPHEMERIS, raw_dir))
+    write_bodies(bodies, out_dir)
     write_sites(out_dir)
-    print("Bodies and landing sites: done")
+    write_routes(build_routes(bodies, SITES, stars), out_dir)
+    print("Bodies, landing sites and routes: done")
 
     write_textures("earth", fetch(download.EARTH_MAP, raw_dir), out_dir)
     write_textures("moon", fetch(download.MOON_MAP, raw_dir), out_dir)

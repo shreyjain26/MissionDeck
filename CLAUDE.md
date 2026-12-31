@@ -15,8 +15,8 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
 
 - `web/` — Vite + React + TypeScript app
   - `src/world/` — scale system and coordinates (`coords.ts`), star and body loading
-  - `src/scene/` — react-three-fiber components: `Layers` (draws stars, then the solar system), `Stars`, `Constellations`, `Sun`, `Planet`, `NearStar`, `LandingSite`, `Warp`
-  - `src/ship/` — `shipStore.ts` (Zustand), `input.ts`, `flight.ts`, `autopilot.ts`, `safety.ts`
+  - `src/scene/` — react-three-fiber components: `Layers` (draws stars, then the solar system), `Stars`, `Constellations`, `Sun`, `Planet`, `NearStar`, `LandingSite`, `Flight` (moves the ship, turns the camera), `PointerControls`, `Warp`
+  - `src/ship/` — `shipStore.ts` (Zustand), `stepShip.ts` (runs one frame), `input.ts`, `flight.ts`, `autopilot.ts` with `path.ts` and `timing.ts`, `safety.ts`, `pick.ts`
   - `src/cockpit/` — UI panels: `Destinations`, `StarMap`, `Controls`, `Speaker`, `Messages`, `Warning`
   - `src/mission/` — `missionClock.ts`, audio player, transcript sync
   - `src/api/` — generated types (`types.ts`, never edit by hand) and fetch helpers
@@ -24,13 +24,13 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
 - `api/` — FastAPI app (`api/main.py`, `api/routers/`, `api/models.py`); tests in `api/tests/`, one file per module
 - `pipeline/` — Python scripts that build everything in `data/out/`; tests in `pipeline/tests/`, one file per module. Transcripts are corrected by hand in `pipeline/missions/*.csv`
 - `data/raw/` (git-ignored downloads), `data/out/` (generated app data; the web app needs it, and `web/public/data` links to it)
-- `docs/` — `PLAN.md`, `scale.md`, `DATA_SOURCES.md`, `perf.md`
+- `docs/` — `PLAN.md`, `DECISIONS.md` (why things are the way they are; add to it when a choice isn't obvious), `scale.md`, `DATA_SOURCES.md`, `perf.md`
 
 ## Commands
 
 - Web dev server: `cd web && pnpm dev` (proxies `/api` to `localhost:8000`)
 - Web tests: `cd web && pnpm test` (Vitest) · type check: `pnpm typecheck` · lint: `pnpm lint`
-- Screenshots: `cd web && pnpm shot` (Playwright; saves to `web/shots/`; `pnpm shot moon Moon` clicks the "Moon" button first) · compare with the reference pictures: `pnpm shot:compare`, and after an intended change `pnpm shot:compare --update`
+- Screenshots: `cd web && pnpm shot` (Playwright; saves to `web/shots/`; `pnpm shot moon Moon` flies to the Moon first) · compare with the reference pictures: `pnpm shot:compare`, and after an intended change `pnpm shot:compare --update`
 - API: `cd api && uv run uvicorn api.main:app --reload --port 8000`
 - API tests: `cd api && uv run pytest -q` · lint: `uv run ruff check . && uv run ruff format .`
 - Build data: `uv run python -m pipeline.build` · pipeline tests: `uv run pytest -q pipeline`

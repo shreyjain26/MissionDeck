@@ -6,6 +6,7 @@ import { useShipStore } from '../ship/shipStore'
 import { toStarLayerOffset } from '../world/coords'
 import { useDisplayStore } from './displayStore'
 import { solarSystemPass } from './solarSystemPass'
+import Warp from './Warp'
 
 type Props = {
   stars: ReactNode // drawn first, 1 unit = 1 parsec
@@ -32,9 +33,16 @@ export default function Layers({ stars, children }: Props) {
     }
   })
 
+  const starContents = (
+    <>
+      <group ref={starLayer}>{stars}</group>
+      {/* The streaks fly with the ship, so they don't move with the stars. */}
+      <Warp />
+    </>
+  )
   return (
     <>
-      {createPortal(<group ref={starLayer}>{stars}</group>, starScene)}
+      {createPortal(starContents, starScene)}
       {children}
       <EffectComposer scene={starScene} autoClear={false}>
         <primitive object={solarSystem} />

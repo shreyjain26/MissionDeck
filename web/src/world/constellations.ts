@@ -2,6 +2,7 @@ import { Vector3 } from 'three'
 import data from '../../../data/out/constellations.json'
 
 export type Constellation = {
+  id: string
   name: string
   lines: number[][] // pairs of star indices
   center: number[] // direction, seen from the Sun
@@ -60,18 +61,27 @@ export function buildRings(constellations: Constellation[], positions: Float32Ar
 
 const NAME_STEPS = [-0.08, -0.04, 0, 0.04, 0.08] // radians to try around the middle, about 5 degrees
 
+/** The middle of the shape, as far away as a typical star in it. In parsecs from the Sun. */
+export function middleOf(constellation: Constellation, positions: Float32Array): Vector3 {
+  const distances = [...new Set(constellation.lines.flat())]
+    .map((star) => Math.hypot(...starAt(positions, star)))
+    .sort((a, b) => a - b)
+  const typical = distances[Math.floor(distances.length / 2)]
+  return new Vector3(...constellation.center).multiplyScalar(typical)
+}
+
 /**
  * Where to put the name: near the middle of the shape, in the spot with the most room
  * between its stars, and as far away as a typical star in it.
  */
 export function labelPosition(constellation: Constellation, positions: Float32Array): Vector3 {
-  const stars = [...new Set(constellation.lines.flat())].map(
-    (star) => new Vector3(...starAt(positions, star)),
+  const directions = [...new Set(constellation.lines.flat())].map((star) =>
+    new Vector3(...starAt(positions, star)).normalize(),
   )
-  const distances = stars.map((star) => star.length()).sort((a, b) => a - b)
-  const directions = stars.map((star) => star.normalize())
 
-  const middle = new Vector3(...constellation.center)
+  const middle = middleOf(constellation, positions)
+  const distance = middle.length()
+  middle.normalize()
   const east = new Vector3(0, 0, 1).cross(middle).normalize()
   const north = middle.clone().cross(east)
 
@@ -89,5 +99,5 @@ export function labelPosition(constellation: Constellation, positions: Float32Ar
       }
     }
   }
-  return best.multiplyScalar(distances[Math.floor(distances.length / 2)])
+  return best.multiplyScalar(distance)
 }

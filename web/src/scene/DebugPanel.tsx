@@ -1,6 +1,6 @@
 import { Leva, button, folder, useControls } from 'leva'
 import { useShipStore } from '../ship/shipStore'
-import { VIEWS } from '../world/views'
+import { DESTINATIONS } from '../world/destinations'
 import { useDisplayStore } from './displayStore'
 
 const { starBrightness, bloom } = useDisplayStore.getInitialState()
@@ -22,7 +22,13 @@ export default function DebugPanel() {
     },
     'Jump to': folder(
       Object.fromEntries(
-        VIEWS.map((view) => [view.name, button(() => useShipStore.getState().jumpTo(view))]),
+        DESTINATIONS.map((destination) => [
+          destination.name,
+          button(() => {
+            useShipStore.getState().flyTo(destination)
+            useShipStore.getState().skipTrip()
+          }),
+        ]),
       ),
     ),
   })

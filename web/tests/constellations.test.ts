@@ -9,7 +9,7 @@ import {
 
 // Three stars in a row, 10 parsecs away along x, and one constellation joining them.
 const positions = new Float32Array([10, -1, 0, 10, 0, 0, 10, 1, 0])
-const row = { name: 'Row', lines: [[0, 1], [1, 2]], center: [1, 0, 0] }
+const row = { id: 'Row', name: 'Row', lines: [[0, 1], [1, 2]], center: [1, 0, 0] }
 
 test('the real file has all 88 constellations', () => {
   expect(CONSTELLATIONS).toHaveLength(88)

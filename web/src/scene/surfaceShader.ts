@@ -51,9 +51,9 @@ export const surfaceFragmentShader = /* glsl */ `
               + 0.35 * blobs(vPlace * 55.0 + drift);
     float edge = mix(0.35, 1.0, sqrt(clamp(vFacing, 0.0, 1.0)));
 
-    // Cooler gas is darker and redder. Values above 1 make it glow (see Layers.tsx).
+    // Cooler gas is darker. Values above 1 make it glow (see Layers.tsx).
     vec3 hot = pow(uColor, vec3(2.2)) * 3.4; // the power makes the colour stronger
-    vec3 cool = hot * vec3(0.8, 0.4, 0.18);
+    vec3 cool = hot * pow(uColor, vec3(1.5)) * 0.7; // the same colour, but deeper
     gl_FragColor = vec4(mix(cool, hot, smoothstep(0.25, 0.7, gas)) * edge, 1.0);
     #include <colorspace_fragment>
   }

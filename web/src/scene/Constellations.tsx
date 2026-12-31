@@ -19,6 +19,7 @@ import {
 } from '../world/constellations'
 import { toStarLayerOffset } from '../world/coords'
 import { loadStars } from '../world/stars'
+import { useDisplayStore } from './displayStore'
 import {
   lineFragmentShader,
   lineVertexShader,
@@ -26,6 +27,7 @@ import {
   ringVertexShader,
 } from './constellationShader'
 import { LABEL_HEIGHT_PX, labelTexture } from './labelTexture'
+import { useReducedMotion } from './useReducedMotion'
 
 const BACKGROUND_STRENGTH = 0.22 // every constellation except the one we face
 const COLOR = '#9db8ff'
@@ -49,6 +51,8 @@ export default function Constellations() {
       uStrength: { value: new Float32Array(CONSTELLATIONS.length) },
       uScreen: { value: new Vector2(1, 1) },
       uPixelRatio: { value: 1 },
+      uTime: { value: 0 },
+      uSteady: { value: 0 },
       uColor: { value: new Color(COLOR) },
     }),
     [],
@@ -57,14 +61,18 @@ export default function Constellations() {
     () => ({ facing: new Vector3(), offset: new Vector3(), toLabel: new Vector3() }),
     [],
   )
+  const reducedMotion = useReducedMotion()
   const material = useRef<ShaderMaterial>(null)
   const names = useRef<Group>(null)
 
   useFrame(({ gl, size, camera }, delta) => {
     if (!material.current || !names.current) return
-    const { uStrength, uScreen, uPixelRatio } = material.current.uniforms
+    const { uStrength, uScreen, uPixelRatio, uTime, uSteady } = material.current.uniforms
     uScreen.value.set(size.width, size.height)
     uPixelRatio.value = gl.getPixelRatio()
+
+    uTime.value += delta
+    uSteady.value = reducedMotion.matches ? 1 : 0
 
     // Which name is closest to the middle of the view?
     camera.getWorldDirection(scratch.facing)
@@ -80,16 +88,19 @@ export default function Constellations() {
       }
     }
 
-    // Brighten that one and dim the rest, smoothly.
+    // Brighten that one and dim the rest, or hide everything except the chosen one.
+    const shown = useDisplayStore.getState().constellations
     const { fov } = camera as PerspectiveCamera
     const unitsPerPixel = (2 * Math.tan(MathUtils.degToRad(fov) / 2)) / size.height
     for (let i = 0; i < labels.length; i++) {
-      const target = i === facing ? 1 : BACKGROUND_STRENGTH
+      let target = i === facing ? 1 : BACKGROUND_STRENGTH
+      if (shown !== 'all') target = CONSTELLATIONS[i].id === shown ? 1 : 0
       const strength = MathUtils.damp(uStrength.value[i], target, 6, delta)
       uStrength.value[i] = strength
 
       const name = names.current.children[i] as Sprite
       name.material.opacity = strength
+      name.visible = strength > 0.01
       name.scale.set(labels[i].widthPx * unitsPerPixel, LABEL_HEIGHT_PX * unitsPerPixel, 1)
     }
   })

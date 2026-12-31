@@ -2,7 +2,7 @@
 
 A browser spaceship cockpit: fly through a correctly scaled universe of real stars and planets, visit the Apollo landing sites, and hear the real mission audio.
 
-Early days: Phase 2 (the universe) is done and Phase 3 (flying) is next. So far: the real stars and constellations, the Sun, Earth, Moon and Mars, and the six Apollo landing sites. The full plan is in [docs/PLAN.md](docs/PLAN.md).
+Early days: you can fly through the real stars and constellations, visit the Sun, Earth, Moon and Mars, and look down on the six Apollo landing sites. The API (Phase 4), the full cockpit and the mission audio come next. The full plan is in [docs/PLAN.md](docs/PLAN.md), and the reasons behind it in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Setup
 
@@ -38,6 +38,17 @@ cd web && pnpm dev
 ```
 
 Then open http://localhost:5173.
+
+## Fly
+
+| Do this | To |
+| --- | --- |
+| Click a planet, a star or a button | Fly there (Skip arrives at once) |
+| Scroll, pinch, or W and S | Move forwards and backwards |
+| Drag | Look around, or circle the planet you're at |
+| A and D, or the arrow keys | Turn |
+| Q and E | Roll |
+| Hold Shift | Boost |
 
 ## Check
 

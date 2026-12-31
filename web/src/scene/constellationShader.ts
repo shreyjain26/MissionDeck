@@ -6,18 +6,28 @@ const STRENGTH = `
   varying float vStrength;
 `
 
-// Draws a line between two stars as a thin rectangle, measured in screen pixels,
-// so the dots are the same size and spacing at any distance.
+// Draws a line between two stars as a thin rectangle, measured in screen pixels, so it is
+// equally thin at any distance. The line grows from one star to the other, stays a while,
+// then vanishes the same way, again and again.
 export const lineVertexShader = /* glsl */ `
   ${STRENGTH}
   uniform vec2 uScreen;
+  uniform float uTime;
+  uniform float uSteady; // 1 = always there, for visitors who want less motion
   attribute vec3 end;
   attribute vec2 corner; // which end (0 or 1), which side (-1 or 1)
   varying float vAlong;
   varying float vLength;
   varying float vAcross;
+  varying float vGrown; // 0 to 1: how far the line has appeared
+  varying float vGone; // 0 to 1: how far it has vanished
 
   void main() {
+    // Neighbouring constellations are out of step, so the sky never goes blank at once.
+    float moment = fract(uTime / 7.0 + owner * 0.37);
+    vGrown = max(uSteady, smoothstep(0.0, 0.2, moment));
+    vGone = (1.0 - uSteady) * smoothstep(0.75, 0.95, moment);
+
     vStrength = uStrength[int(owner + 0.5)];
     vec4 a = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     vec4 b = projectionMatrix * modelViewMatrix * vec4(end, 1.0);
@@ -46,15 +56,22 @@ export const lineFragmentShader = /* glsl */ `
   varying float vAlong;
   varying float vLength;
   varying float vAcross;
+  varying float vGrown;
+  varying float vGone;
+
+  // 1 behind the moving tip, 0 ahead of it, with a soft edge.
+  float behind(float tip, float place) {
+    return 1.0 - smoothstep(tip * 1.2 - 0.2, tip * 1.2, place);
+  }
 
   void main() {
     float fromStar = min(vAlong, vLength - vAlong) - 14.0; // start just outside the ring
     if (fromStar < 0.0) discard;
 
-    float dotCentre = mod(fromStar, 8.0) - 4.0;
-    float dotShape = 1.0 - smoothstep(0.7, 1.7, length(vec2(dotCentre, vAcross)));
-    float fade = mix(0.3, 1.0, abs(2.0 * vAlong / vLength - 1.0)); // faintest in the middle
-    gl_FragColor = vec4(uColor, dotShape * fade * vStrength);
+    float thin = 1.0 - smoothstep(0.3, 1.3, abs(vAcross));
+    float place = vAlong / vLength;
+    float shown = behind(vGrown, place) * (1.0 - behind(vGone, place));
+    gl_FragColor = vec4(uColor, thin * shown * 0.75 * vStrength);
     #include <colorspace_fragment>
   }
 `

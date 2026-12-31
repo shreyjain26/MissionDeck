@@ -3,6 +3,7 @@
   --fg: #e6ebf5;
   --accent: #5b8cff;
   --beacon: #ffb347;
+  --danger: #ff5a4d;
   --glass: rgb(20 28 46 / 70%);
 
   color: var(--fg);

@@ -19,9 +19,21 @@ export async function openPage(url: string, options: { calm?: boolean } = {}) {
   return { browser, page, errors }
 }
 
-export async function clickButton(page: Page, name: string) {
+/** Clicks a button that starts a trip, then skips to the arrival. */
+export async function flyTo(page: Page, name: string) {
   // first(): the debug panel has buttons with the same names, further down the page
   await page.getByRole('button', { name, exact: true }).first().click()
+  await skipTrip(page)
+}
+
+/** Chooses one constellation, and skips the turn towards it. */
+export async function showConstellation(page: Page, name: string) {
+  await page.getByLabel('Constellation').selectOption(name)
+  await skipTrip(page)
+}
+
+async function skipTrip(page: Page) {
+  await page.getByRole('button', { name: 'Skip', exact: true }).click()
 }
 
 export function reportErrors(errors: string[]) {

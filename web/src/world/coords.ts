@@ -6,6 +6,9 @@ import type { Vector3 } from 'three'
 /** A true position [x, y, z]: 64-bit, measured from the Sun, same axes as the pipeline's data. */
 export type Position = readonly [x: number, y: number, z: number]
 
+/** A position that is updated in place, so that moving creates no garbage every frame. */
+export type MutablePosition = [x: number, y: number, z: number]
+
 export const KM_PER_UNIT = 1_000 // solar-system layer: 1 Three.js unit = 1,000 km
 export const KM_PER_PARSEC = 30_856_775_814_913.67 // star layer: 1 Three.js unit = 1 parsec
 

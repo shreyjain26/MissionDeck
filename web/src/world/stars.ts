@@ -48,13 +48,37 @@ export function parseStars(buffer: ArrayBuffer): StarData {
 }
 
 let loading: Promise<StarData> | undefined
+let loaded: StarData | undefined
 
 /** Downloads stars.bin once; everyone who asks gets the same stars. */
 export function loadStars(): Promise<StarData> {
   loading ??= fetch('/data/stars.bin')
     .then((response) => response.arrayBuffer())
-    .then(parseStars)
+    .then((buffer) => (loaded = parseStars(buffer)))
   return loading
+}
+
+/** The stars, or undefined while they are still downloading. For code that can't wait. */
+export function loadedStars(): StarData | undefined {
+  return loaded
+}
+
+/** For tests: use these stars instead of downloading them. */
+export function setLoadedStars(stars: StarData | undefined): void {
+  loaded = stars
+  loading = stars && Promise.resolve(stars)
+}
+
+let loadingNames: Promise<Map<number, string>> | undefined
+
+/** The names of the few hundred stars that have one, by star index. */
+export function loadStarNames(): Promise<Map<number, string>> {
+  loadingNames ??= fetch('/data/stars_meta.json')
+    .then((response) => response.json())
+    .then((meta: { names: { index: number; name: string }[] }) => {
+      return new Map(meta.names.map(({ index, name }) => [index, name]))
+    })
+  return loadingNames
 }
 
 /** The index of the star closest to a point, given in parsecs. Leaves out the Sun. */

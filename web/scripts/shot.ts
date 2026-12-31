@@ -1,10 +1,10 @@
 // Saves a screenshot of the app to web/shots/.
 // Usage: pnpm shot [name] [button]   (default name: latest)
-// With a button, such as "Moon", it clicks that button first.
+// With a button, such as "Moon", it flies there first (and skips the trip).
 // Starts its own dev server, so `pnpm dev` doesn't need to be running.
 // The API is optional: without it, the page shows "API: offline".
 import { createServer } from 'vite'
-import { clickButton, openPage, reportErrors } from './browser.ts'
+import { flyTo, openPage, reportErrors } from './browser.ts'
 
 const name = process.argv[2] ?? 'latest'
 const button = process.argv[3]
@@ -15,7 +15,7 @@ await server.listen()
 const { browser, page, errors } = await openPage(server.resolvedUrls!.local[0])
 
 try {
-  if (button) await clickButton(page, button)
+  if (button) await flyTo(page, button)
   await page.waitForTimeout(1500) // let a few frames draw
   await page.screenshot({ path: file })
   console.log(`Saved web/${file}`)

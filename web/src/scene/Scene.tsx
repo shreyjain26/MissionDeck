@@ -4,24 +4,22 @@ import { Suspense } from 'react'
 import { getBody } from '../world/bodies'
 import { SITES } from '../world/sites'
 import Constellations from './Constellations'
-import { useDisplayStore } from './displayStore'
+import Flight from './Flight'
 import LandingSite from './LandingSite'
 import Layers from './Layers'
-import LookAround from './LookAround'
 import NearStar from './NearStar'
 import Planet from './Planet'
+import PointerControls from './PointerControls'
 import Stars from './Stars'
 import Sun from './Sun'
 
 // Everything inside <Canvas> is a Three.js object, not an HTML element.
 // <Suspense> lets each part appear as soon as its own files have arrived.
 export default function Scene() {
-  const showConstellations = useDisplayStore((state) => state.showConstellations)
-
   const sky = (
     <Suspense fallback={null}>
       <Stars />
-      {showConstellations && <Constellations />}
+      <Constellations />
     </Suspense>
   )
   return (
@@ -30,6 +28,7 @@ export default function Scene() {
       camera={{ position: [0, 0, 0], fov: 50, near: 1e-5, far: 1e7 }}
       gl={{ logarithmicDepthBuffer: true }}
     >
+      <Flight />
       <Layers stars={sky}>
         <ambientLight intensity={0.12} /> {/* so night sides aren't completely black */}
         <Sun />
@@ -51,7 +50,7 @@ export default function Scene() {
           <NearStar />
         </Suspense>
       </Layers>
-      <LookAround />
+      <PointerControls />
       {import.meta.env.DEV && <Stats />}
     </Canvas>
   )

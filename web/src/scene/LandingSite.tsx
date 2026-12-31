@@ -6,9 +6,9 @@ import { useShipStore } from '../ship/shipStore'
 import { apparentRadiusPx } from '../world/apparentSize'
 import { getBody } from '../world/bodies'
 import { KM_PER_UNIT, toSolarSystemLayer } from '../world/coords'
+import { getDestination } from '../world/destinations'
 import { latLonToVector3, upFrom } from '../world/globe'
 import type { Site } from '../world/sites'
-import { viewOfSite } from '../world/views'
 import styles from './LandingSite.module.css'
 
 const moon = getBody('moon')
@@ -43,7 +43,7 @@ export default function LandingSite({ site }: { site: Site }) {
             site.id === 'apollo12' ? `${styles.site} ${styles.nameOnLeft}` : styles.site
           }
           title={`${site.name}. ${site.description}`}
-          onClick={() => useShipStore.getState().jumpTo(viewOfSite(site))}
+          onClick={() => useShipStore.getState().flyTo(getDestination(site.id))}
         >
           <span className={styles.beacon} />
           {site.mission}

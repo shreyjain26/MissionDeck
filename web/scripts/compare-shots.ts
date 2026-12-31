@@ -5,12 +5,12 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import type { Page } from 'playwright'
 import { build, preview } from 'vite'
-import { clickButton, openPage, reportErrors } from './browser.ts'
+import { flyTo, openPage, reportErrors, showConstellation } from './browser.ts'
 
 const VIEWS = [
-  { file: 'sky-from-earth', button: 'Orion' },
-  { file: 'moon', button: 'Moon' },
-  { file: 'from-50-parsecs', button: 'Orion from 50 parsecs away' },
+  { file: 'moon', go: (page: Page) => flyTo(page, 'Moon') },
+  { file: 'orion', go: (page: Page) => showConstellation(page, 'Orion') },
+  { file: 'from-50-parsecs', go: (page: Page) => flyTo(page, 'Orion from 50 parsecs away') },
 ]
 const MOST_CHANGED = 0.002 // 0.2% of the pixels
 const update = process.argv.includes('--update')
@@ -51,8 +51,8 @@ const { browser, page, errors } = await openPage(server.resolvedUrls!.local[0], 
 mkdirSync('shots/reference', { recursive: true })
 
 try {
-  for (const { file, button } of VIEWS) {
-    await clickButton(page, button)
+  for (const { file, go } of VIEWS) {
+    await go(page)
     await page.waitForTimeout(2500) // let the highlighted constellation finish fading in
     const reference = `shots/reference/${file}.png`
 

@@ -1,5 +1,4 @@
 import { beforeEach, expect, test, vi } from 'vitest'
-import meta from '../../data/out/stars_meta.json'
 import { nearestStar, parseStars } from '../src/world/stars'
 
 // Two stars laid out like stars.bin: positions, magnitudes, colour indices, radii.
@@ -46,6 +45,9 @@ test('downloads the stars only once', async () => {
   expect(fetchFile).toHaveBeenCalledTimes(1)
 })
 
-test('star number 9 in the real file is Betelgeuse', () => {
-  expect(meta.names).toContainEqual({ index: 9, name: 'Betelgeuse' })
+test('knows the names of stars, by their place in the file', async () => {
+  const { loadStarNames } = await import('../src/world/stars')
+  const meta = { names: [{ index: 9, name: 'Betelgeuse' }] }
+  vi.stubGlobal('fetch', async () => new Response(JSON.stringify(meta)))
+  expect((await loadStarNames()).get(9)).toBe('Betelgeuse')
 })
