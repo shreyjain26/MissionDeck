@@ -11,6 +11,7 @@ Every data, texture and audio source used by MissionDeck, with its licence and r
 - **What we changed:**
   - Kept stars of magnitude 6.5 or brighter, named fainter stars with a known distance, and stars needed for constellation lines. Removed the Sun.
   - Gave stars with no colour index a plain white (0.3).
+  - Added an estimated radius for each star, worked out from its brightness and colour. HYG has no star sizes; ours are good to about a factor of 2.
 - **Known limits:** about 200 stars have no measured distance. HYG places them 100,000 parsecs away, so their direction is right but their distance isn't.
 
 ## Constellation lines

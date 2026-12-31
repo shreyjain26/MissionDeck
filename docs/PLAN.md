@@ -107,33 +107,39 @@ Python is the right tool here: it has the best astronomy libraries, and all the 
 
 **The core problem is scale.** The Moon is about 384,000 km away; the nearest star is about 40 trillion km away. A graphics card uses 32-bit floats, which lose precision with numbers that large, so objects jitter and flicker. The fix is two standard techniques, below.
 
-- [ ] **2.1 Understand scale first.**
+- [x] **2.1 Understand scale first.**
   - Uses: Claude Code as a tutor; a one-page note `docs/scale.md`.
   - How: learn “floating origin” (the camera stays at 0,0,0 and the universe moves around it) and “scale layers” (near objects in thousands of km, stars in parsecs). Write the note in your own words before any code.
-- [ ] **2.2 Build the scale system.**
+- [x] **2.2 Build the scale system.**
   - Uses: plain TypeScript, a `world/coords.ts` module; JavaScript numbers are 64-bit, so true positions stay exact on the CPU.
   - How: the ship’s true position is stored in kilometres. Every frame, each object’s position is computed relative to the ship and only then handed to Three.js. Unit-test the conversions with Vitest.
-- [ ] **2.3 Two render layers.**
+- [x] **2.3 Two render layers.**
   - Uses: react-three-fiber, two scenes drawn in order (stars first, then solar system), `logarithmicDepthBuffer`.
   - How: the star layer uses parsecs relative to the ship, so stars move when you travel far; the solar-system layer uses 1 unit = 1,000 km.
-- [ ] **2.4 Stars that look like stars.**
+- [x] **2.4 Stars that look like stars.**
   - Uses: `THREE.Points` with a custom shader; `stars.bin`.
   - How: brightness and size from magnitude, colour from colour index, additive blending, a soft glow. Stars stay a few pixels wide however far away they are. Optionally compare with the `three-starmap` package before writing your own.
-- [ ] **2.5 Constellation lines.**
+  - Added: draw the Sun as a star too. It is missing from `stars.bin`, so from 50 parsecs away nothing would show where it is.
+  - Added: a gentle twinkle for distant stars, off when `prefers-reduced-motion` is set.
+- [x] **2.5 Constellation lines.**
   - Uses: `LineSegments` built from `constellations.json`.
   - How: a toggle to show or hide them; labels from drei `<Html>` or `<Text>`.
-- [ ] **2.6 Sun, Earth, Moon, Mars.**
+  - Added: dotted lines that fade towards the middle, a ring around each star that belongs, and the constellation you face is brighter than the rest. Names are drawn in the star layer, so planets cover them.
+- [x] **2.6 Sun, Earth, Moon, Mars.**
   - Uses: sphere meshes with textures, `MeshStandardMaterial`, a point light at the Sun, a bloom effect (`@react-three/postprocessing`).
   - How: real radii and positions from `bodies.json`; Earth’s tilt and a slow rotation; the Sun as a bright glowing sphere.
-- [ ] **2.7 Landing-site markers.**
+  - Added: when the Sun gets too small to see as a sphere, hand over smoothly to its star point from 2.4. Skip drawing any body smaller than a pixel.
+  - Added: a star the ship flies close to becomes a glowing sphere like the Sun. Its size has to be estimated from its brightness and colour in the pipeline, because the catalogue has no star sizes.
+- [x] **2.7 Landing-site markers.**
   - Uses: a `latLonToVector3` helper.
   - How: a small beacon on the Moon’s surface for each Apollo site, clickable, with a label.
-- [ ] **2.8 Debug controls.**
+- [x] **2.8 Debug controls.**
   - Uses: `leva` (a debug panel), drei `<OrbitControls>` and `<Stats>`.
   - How: buttons to jump the camera to each body; sliders for star brightness and bloom. This panel is hidden in production.
-- [ ] **2.9 Visual check.**
+  - Changed: no `<OrbitControls>`, because it moves the camera away from (0, 0, 0). `LookAround.tsx` moves the ship instead: drag to circle a body, scroll to go closer or further.
+- [x] **2.9 Visual check.**
   - Uses: the Playwright screenshot script.
-  - How: save reference screenshots (sky from Earth, Moon close-up, view from 50 pc) and compare against them after changes.
+  - How: save reference screenshots (sky from Earth, Moon close-up, view from 50 pc) and compare against them after changes: `pnpm shot:compare`.
 
 ## Phase 3 — Navigation (week 4)
 

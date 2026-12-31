@@ -2,7 +2,7 @@
 
 A browser spaceship cockpit: fly through a correctly scaled universe of real stars and planets, visit the Apollo landing sites, and hear the real mission audio.
 
-Early days: Phase 0 (setup) shows a spinning cube and an API status check. The full plan is in [docs/PLAN.md](docs/PLAN.md).
+Early days: Phase 2 (the universe) is done and Phase 3 (flying) is next. So far: the real stars and constellations, the Sun, Earth, Moon and Mars, and the six Apollo landing sites. The full plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Setup
 
@@ -22,6 +22,8 @@ uv run python -m pipeline.build
 ```
 
 This downloads the source files (about 110 MB, first time only) and writes the app's data files to `data/out/`. Sources and licences are in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+
+The web app needs these files, so do this before running it.
 
 ## Run
 
@@ -45,6 +47,7 @@ Run each line from the repo root:
 cd web && pnpm typecheck && pnpm test && pnpm lint
 uv run pytest -q && uv run ruff check . && uv run ruff format --check .
 cd web && pnpm shot   # saves web/shots/latest.png
+cd web && pnpm shot:compare   # compares three views with web/shots/reference/
 ```
 
 ## CI/CD

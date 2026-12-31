@@ -1,9 +1,11 @@
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
-import { useCubeStore } from '../src/scene/cubeStore'
+import { useDisplayStore } from '../src/scene/displayStore'
+import { useShipStore } from '../src/ship/shipStore'
 
 // Start every test with an empty page and a fresh store.
 afterEach(() => {
   cleanup()
-  useCubeStore.setState(useCubeStore.getInitialState())
+  useDisplayStore.setState(useDisplayStore.getInitialState())
+  useShipStore.setState(useShipStore.getInitialState())
 })

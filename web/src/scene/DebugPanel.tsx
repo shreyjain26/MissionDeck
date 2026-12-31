@@ -1,0 +1,30 @@
+import { Leva, button, folder, useControls } from 'leva'
+import { useShipStore } from '../ship/shipStore'
+import { VIEWS } from '../world/views'
+import { useDisplayStore } from './displayStore'
+
+const { starBrightness, bloom } = useDisplayStore.getInitialState()
+
+// Only for development: App.tsx leaves it out of the live site.
+export default function DebugPanel() {
+  useControls({
+    starBrightness: {
+      value: starBrightness,
+      min: 0,
+      max: 3,
+      onChange: (value: number) => useDisplayStore.setState({ starBrightness: value }),
+    },
+    bloom: {
+      value: bloom,
+      min: 0,
+      max: 3,
+      onChange: (value: number) => useDisplayStore.setState({ bloom: value }),
+    },
+    'Jump to': folder(
+      Object.fromEntries(
+        VIEWS.map((view) => [view.name, button(() => useShipStore.getState().jumpTo(view))]),
+      ),
+    ),
+  })
+  return <Leva collapsed />
+}

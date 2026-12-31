@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react()],
   server: {
+    fs: { allow: ['..'] }, // bodies.json is outside web/, in data/out/
     proxy: {
       // The browser asks for /api/health; FastAPI receives /health.
       '/api': {

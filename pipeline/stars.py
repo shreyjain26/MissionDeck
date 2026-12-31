@@ -14,6 +14,10 @@ FAINTEST_VISIBLE = 6.5  # magnitudes run backwards: lower is brighter
 UNKNOWN_DISTANCE = 100_000  # HYG's placeholder, in parsecs
 DEFAULT_COLOR_INDEX = 0.3  # plain white, for the few stars with no colour
 
+SUN_RADIUS_KM = 695_700
+SUN_COLOR_INDEX = 0.656
+SUN_ABSOLUTE_MAGNITUDE = 4.83
+
 SUN_ID = 0
 COLUMNS = ["id", "hr", "proper", "dist", "mag", "ci", "x", "y", "z"]
 
@@ -49,18 +53,40 @@ def index_by_hr(stars: pd.DataFrame) -> dict[int, int]:
     return {int(hr): int(index) for index, hr in with_hr.items()}
 
 
+def surface_glow(color_index: pd.Series | float) -> pd.Series | float:
+    """How much visible light a patch of a star's surface gives off."""
+    # Ballesteros' formula: colour index to temperature in kelvin.
+    x = 0.92 * color_index
+    temperature = 4600 * (1 / (x + 1.7) + 1 / (x + 0.62))
+    # Planck's law for green light (550 nm), without the constant factors.
+    return 1 / (np.exp(14.388e-3 / (550e-9 * temperature)) - 1)
+
+
+def estimate_radii(stars: pd.DataFrame) -> pd.Series:
+    """Estimate each star's radius in km. The catalogue has no star sizes.
+
+    Two stars with the same colour glow equally per patch of surface, so the
+    one that gives off more light must be bigger. Good to about a factor of 2.
+    """
+    absolute_magnitude = stars["mag"] - 5 * np.log10(stars["dist"] / 10)
+    light = 10 ** (0.4 * (SUN_ABSOLUTE_MAGNITUDE - absolute_magnitude))
+    glow = surface_glow(stars["ci"]) / surface_glow(SUN_COLOR_INDEX)
+    return SUN_RADIUS_KM * np.sqrt(light / glow)
+
+
 def write_stars(stars: pd.DataFrame, out_dir: Path) -> None:
     """Write stars.bin and stars_meta.json.
 
     stars.bin holds little-endian 32-bit floats, for N stars:
       3N positions (x, y, z, x, y, z, ...), then N magnitudes, then N colour
-      indices.
+      indices, then N estimated radii in km.
     """
     values = np.concatenate(
         [
             stars[["x", "y", "z"]].to_numpy().ravel(),
             stars["mag"].to_numpy(),
             stars["ci"].to_numpy(),
+            estimate_radii(stars).to_numpy(),
         ]
     ).astype("<f4")
     if not np.isfinite(values).all():

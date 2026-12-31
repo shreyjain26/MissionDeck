@@ -1,0 +1,51 @@
+import { createPortal, useFrame, useThree } from '@react-three/fiber'
+import { Bloom, EffectComposer } from '@react-three/postprocessing'
+import { type ReactNode, useMemo, useRef } from 'react'
+import { Color, type Group, Scene } from 'three'
+import { useShipStore } from '../ship/shipStore'
+import { toStarLayerOffset } from '../world/coords'
+import { useDisplayStore } from './displayStore'
+import { solarSystemPass } from './solarSystemPass'
+
+type Props = {
+  stars: ReactNode // drawn first, 1 unit = 1 parsec
+  children: ReactNode // the solar system, drawn on top, 1 unit = 1,000 km
+}
+
+// Draws two scenes with the same camera, one over the other (see docs/scale.md),
+// then adds a glow around everything brighter than plain white.
+export default function Layers({ stars, children }: Props) {
+  const scene = useThree((state) => state.scene)
+  const camera = useThree((state) => state.camera)
+  const bloom = useDisplayStore((state) => state.bloom)
+  const starScene = useMemo(() => {
+    const newScene = new Scene()
+    newScene.background = new Color('black')
+    return newScene
+  }, [])
+  const solarSystem = useMemo(() => solarSystemPass(scene, camera), [scene, camera])
+  const starLayer = useRef<Group>(null)
+
+  useFrame(() => {
+    if (starLayer.current) {
+      toStarLayerOffset(useShipStore.getState().positionKm, starLayer.current.position)
+    }
+  })
+
+  return (
+    <>
+      {createPortal(<group ref={starLayer}>{stars}</group>, starScene)}
+      {children}
+      <EffectComposer scene={starScene} autoClear={false}>
+        <primitive object={solarSystem} />
+        <Bloom
+          mipmapBlur
+          luminanceThreshold={1}
+          luminanceSmoothing={0.1}
+          radius={0.65} // how far the glow spreads
+          intensity={bloom}
+        />
+      </EffectComposer>
+    </>
+  )
+}

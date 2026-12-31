@@ -1,8 +1,12 @@
+import { Suspense, lazy } from 'react'
 import styles from './App.module.css'
 import ApiStatus from './cockpit/ApiStatus'
-import SpinToggle from './cockpit/SpinToggle'
+import ConstellationToggle from './cockpit/ConstellationToggle'
+import ViewPicker from './cockpit/ViewPicker'
 import ErrorBoundary from './ErrorBoundary'
 import Scene from './scene/Scene'
+
+const DebugPanel = import.meta.env.DEV ? lazy(() => import('./scene/DebugPanel')) : null
 
 const sceneError = (
   <p className={styles.error} role="alert">
@@ -19,9 +23,15 @@ export default function App() {
         <Scene />
       </ErrorBoundary>
       <div className={styles.bar}>
-        <SpinToggle />
+        <ViewPicker />
+        <ConstellationToggle />
         <ApiStatus />
       </div>
+      {DebugPanel && (
+        <Suspense fallback={null}>
+          <DebugPanel />
+        </Suspense>
+      )}
     </main>
   )
 }

@@ -5,7 +5,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pipeline.stars import index_by_hr, load_catalogue, select_stars, write_stars
+from pipeline.stars import (
+    SUN_RADIUS_KM,
+    estimate_radii,
+    index_by_hr,
+    load_catalogue,
+    select_stars,
+    write_stars,
+)
 
 CATALOGUE = """id,hr,proper,dist,mag,ci,x,y,z,unused
 0,,Sol,0,-26.7,0.656,0,0,0,a
@@ -40,13 +47,20 @@ def test_shared_hr_means_the_brighter_star(stars: pd.DataFrame) -> None:
     assert index_by_hr(stars) == {20: 0, 10: 2, 40: 3}
 
 
+def test_a_star_like_the_sun_is_as_big_as_the_sun() -> None:
+    twin = pd.DataFrame({"mag": [4.83], "dist": [10.0], "ci": [0.656]})
+    assert estimate_radii(twin)[0] == pytest.approx(SUN_RADIUS_KM)
+
+
 def test_files_hold_the_same_stars(stars: pd.DataFrame, tmp_path: Path) -> None:
     write_stars(stars, tmp_path)
 
     values = np.fromfile(tmp_path / "stars.bin", dtype="<f4")
     assert values[:15].reshape(5, 3).tolist()[0] == [0, 2, 0]
     assert values[15:20].tolist() == pytest.approx([1.0, 3.0, 6.5, 7.2, 11])
-    assert values[20:].tolist() == pytest.approx([0.3, 0.5, 0.5, 0.5, 1.8])
+    assert values[20:25].tolist() == pytest.approx([0.3, 0.5, 0.5, 0.5, 1.8])
+
+    assert values[25:].tolist() == pytest.approx(estimate_radii(stars), rel=1e-6)
 
     meta = json.loads((tmp_path / "stars_meta.json").read_text(encoding="utf-8"))
     assert meta == {

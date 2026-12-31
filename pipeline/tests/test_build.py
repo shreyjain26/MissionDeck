@@ -24,9 +24,10 @@ class Sky:
         values = np.fromfile(folder / "stars.bin", dtype="<f4")
 
         self.count = meta["count"]
-        assert len(values) == 5 * self.count
+        assert len(values) == 6 * self.count
         self.positions = values[: 3 * self.count].reshape(-1, 3)
         self.magnitudes = values[3 * self.count : 4 * self.count]
+        self.radii = values[5 * self.count :]
         self.index = {star["name"]: star["index"] for star in meta["names"]}
         self.constellations = {item["id"]: item for item in json.loads(text)}
 
@@ -101,6 +102,13 @@ def test_known_distances(sky: Sky) -> None:
 
     assert parsecs("Sirius") == pytest.approx(2.64, abs=0.02)
     assert parsecs("Proxima Centauri") == pytest.approx(1.30, abs=0.01)
+
+
+def test_estimated_sizes_are_within_a_factor_of_two_or_so(sky: Sky) -> None:
+    # Measured sizes, in Suns.
+    for name, suns in {"Sirius": 1.71, "Rigel": 79, "Betelgeuse": 760}.items():
+        ratio = sky.radii[sky.index[name]] / 695_700 / suns
+        assert 0.4 < ratio < 2.5, name
 
 
 def test_known_directions(sky: Sky) -> None:

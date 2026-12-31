@@ -43,7 +43,7 @@ Far objects still get large numbers, and that is fine. An error of a few km on s
 
 A parsec is about 30.86 trillion km, or 3.26 light years.
 
-Both layers use the same ship, camera direction and moment. The ship has **one** true position, in kilometres. The star layer divides it by the kilometres in a parsec; it never keeps its own copy.
+Both layers use the same ship, camera and moment. The ship has **one** true position, in kilometres. The star layer divides it by the kilometres in a parsec; it never keeps its own copy.
 
 This gives the right behaviour without extra rules:
 
@@ -73,5 +73,5 @@ We skip things that are **too small or too faint to see**, not things that are f
 | --- | --- |
 | A planet shakes when the ship is close | Converted to 32-bit before subtracting the ship's position |
 | Two surfaces flicker through each other | Logarithmic depth buffer is off |
-| Stars disappear | They are beyond the star camera's far limit |
+| Stars disappear | `gl_Position.z = 0.0` was removed from the star shader, so the camera's far limit cuts them off |
 | Stars slide during a short trip | Kilometres and parsecs mixed up |

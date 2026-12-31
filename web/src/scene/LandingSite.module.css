@@ -1,0 +1,43 @@
+.site {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 600 13px system-ui, sans-serif;
+  white-space: nowrap;
+  text-shadow: 0 0 4px black, 0 0 8px black;
+  cursor: pointer;
+  /* The middle of the beacon sits exactly on the landing site. */
+  left: -6px;
+  transform: translateY(-50%);
+}
+
+/* For Apollo 12, so its name doesn't cover Apollo 14. */
+.nameOnLeft {
+  flex-direction: row-reverse;
+  left: auto;
+  right: -6px;
+}
+
+.site[hidden] {
+  display: none;
+}
+
+.site:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.beacon {
+  width: 6px;
+  height: 6px;
+  border: 3px solid var(--beacon);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 10px 2px var(--beacon);
+}
