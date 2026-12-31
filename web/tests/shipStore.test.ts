@@ -27,7 +27,7 @@ test.each(DESTINATIONS)('flies to $name, without a jump at the end', (destinatio
 
   const before: MutablePosition = [0, 0, 0]
   let lastStep = 0
-  run(12, () => {
+  run(60, () => {
     if (ship().mode !== 'autopilot') return true
     lastStep = distanceBetween(before, ship().positionKm)
     before.splice(0, 3, ...ship().positionKm)
@@ -125,10 +125,10 @@ test('the cabin lights switch on and off', () => {
   expect(ship().cabinLights).toBe(true)
 })
 
-test.each(['takeControl', 'flyTo'] as const)('%s in the middle of a roll does not snap the view', (action) => {
+test.each(['takeControl', 'flyTo'] as const)('%s while leaning does not snap the view', (action) => {
   resetShip()
   ship().flyTo(getDestination('mars'))
-  run(12, () => Math.abs(ship().live.roll) > 2)
+  run(20, () => Math.abs(ship().live.roll) > 0.3)
   const up = () =>
     new Vector3(0, 1, 0).applyAxisAngle(new Vector3(0, 0, 1), ship().live.roll).applyQuaternion(ship().orientation)
   const before = up()
@@ -136,13 +136,13 @@ test.each(['takeControl', 'flyTo'] as const)('%s in the middle of a roll does no
   if (action === 'flyTo') ship().flyTo(getDestination('earth'))
   else ship().takeControl()
   expect(ship().live.roll).toBe(0)
-  expect(up().angleTo(before)).toBeCloseTo(0)
+  expect(up().angleTo(before)).toBeCloseTo(0, 5)
 })
 
 test('visitors who want less motion get no lean', () => {
   resetShip()
   ship().flyTo(getDestination('mars'))
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 1_000; i++) {
     stepShip(1 / 60, 0.001, true)
     expect(ship().live.roll).toBe(0)
   }

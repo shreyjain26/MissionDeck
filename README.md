@@ -2,7 +2,7 @@
 
 A browser spaceship cockpit: fly through a correctly scaled universe of real stars and planets, visit the Apollo landing sites, and hear the real mission audio.
 
-You can fly through the real stars and constellations, visit all eight planets and 40 planets of other stars, look down on the six Apollo landing sites, and search what was said during the first landing. The full cockpit and the mission audio come next. The full plan is in [docs/PLAN.md](docs/PLAN.md), and the reasons behind it in [docs/DECISIONS.md](docs/DECISIONS.md).
+You can fly through the real stars and constellations, visit all eight planets and 40 planets of other stars, look down on the six Apollo landing sites, and search what was said during the first landing. The mission audio comes next. The full plan is in [docs/PLAN.md](docs/PLAN.md), and the reasons behind it in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Setup
 
@@ -43,12 +43,17 @@ Then open http://localhost:5173. Only the transcript search needs the API; every
 
 | Do this | To |
 | --- | --- |
-| Pick a place under "Fly to", or click a planet, a star or a name | Fly there (Skip arrives at once) |
+| Pick a place in the Navigation panel, or click a planet, a star or a name | Fly there (Skip arrives at once). Other stars are reached through a wormhole |
 | Scroll, pinch, or W and S | Move forwards and backwards |
 | Drag | Look around, or circle the planet you're at |
 | A and D, or the arrow keys | Turn |
 | Q and E | Roll |
 | Hold Shift | Boost |
+| Click the star map | Turn to that constellation |
+| Orbit, Approach, Fly-by, Rendezvous | Circle the planet, go closer, pass it, or hold still |
+| L | Switch the cabin lights on or off |
+
+The arrow in the bottom bar shows buttons that do the same as the keys. Click a panel's title to open or close it.
 
 ## Check
 

@@ -201,28 +201,30 @@ FastAPI is the right choice: it’s light, typed with Pydantic, and generates an
 
 **Done when:** the 3D view sits in the middle with the cockpit panels around it, every control works with both mouse and keyboard, and the cabin-lights switch changes the whole UI between dark and light.
 
-- [ ] **5.1 Layout.**
+**Changed since:** the view now fills the window with the cockpit drawn over it, and the cabin lights light up the cockpit instead of only changing colours. See `DECISIONS.md`.
+
+- [x] **5.1 Layout.**
   - Uses: CSS Grid, a `Cockpit` component that wraps the 3D canvas.
   - How: left column (destinations on top, star map below), centre (3D view), right column (speaker on top, messages below), bottom strip (flight controls). Side columns collapse to icons; the view always gets the most space.
-- [ ] **5.2 Cockpit look.**
+- [x] **5.2 Cockpit look.**
   - Uses: CSS variables for colours, a semi-transparent “glass” style, one monospace font for readouts.
   - How: a thin frame drawn around the view so it feels like a windshield; readouts for speed, distance to target and mode.
-- [ ] **5.3 Destinations panel.**
+- [x] **5.3 Destinations panel.**
   - Uses: the `/destinations` API; ship store actions.
   - How: grouped list (Planets & Moon, Landing sites, Constellations). Clicking starts autopilot or turns the ship; the current target is highlighted.
-- [ ] **5.4 Star map panel.**
+- [x] **5.4 Star map panel.**
   - Uses: a second small canvas, or a 2D SVG projection of the stars.
   - How: a flat map of the sky with constellation lines and a marker for where the ship is pointing. Clicking a constellation turns the ship towards it.
-- [ ] **5.5 Control strip.**
+- [x] **5.5 Control strip.**
   - Uses: the Phase 3 input layer.
   - How: buttons for left, right, up, down, accelerate, decelerate and cabin lights; holding a button acts like holding the key. Show the key shortcut on each.
-- [ ] **5.6 Cabin lights = theme.**
+- [x] **5.6 Cabin lights = theme.**
   - Uses: a `data-theme` attribute on the page root and CSS variables.
   - How: lights on gives the light theme and brightens the cockpit frame; lights off gives the dark theme. Remember the choice in `localStorage`.
-- [ ] **5.7 Warning overlay.**
+- [x] **5.7 Warning overlay.**
   - Uses: the ship store’s safety state.
   - How: a flashing red border and a “PROXIMITY” banner in the warning zone; an alarm you can mute.
-- [ ] **5.8 Accessibility basics.**
+- [x] **5.8 Accessibility basics.**
   - Uses: real `<button>` elements, focus outlines, `prefers-reduced-motion`.
   - How: every control reachable by keyboard; reduced motion turns off the warp streaks and camera shake.
 

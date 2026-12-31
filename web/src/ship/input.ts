@@ -63,7 +63,8 @@ export function wantsControl(): boolean {
   return false
 }
 
-const isTyping = (target: EventTarget | null) =>
+/** Is the visitor typing in a box or using a menu? Then the keys are not for the ship. */
+export const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && target.closest('input, select, textarea') !== null
 
 /** Starts listening to the keyboard. Returns a function that stops again. */

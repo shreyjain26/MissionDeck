@@ -28,11 +28,11 @@ test('shows the lines around the mission time, and scrolls to the current one', 
 
   const lines = await screen.findAllByRole('listitem')
   expect(fetchUtterances).toHaveBeenLastCalledWith('apollo11-landing', 70, 190)
-  expect(lines[0].textContent).toBe('1:01:10 · Neil ArmstrongBefore')
+  expect(lines[0].textContent).toBe('1:01:10Neil ArmstrongBefore')
   expect(lines.map((line) => line.getAttribute('aria-current'))).toEqual([null, 'time', null])
 
   // React scrolls just after it has drawn the lines.
-  await waitFor(() => expect(scrolledTo).toEqual(['1:01:40 · Neil ArmstrongNow']))
+  await waitFor(() => expect(scrolledTo).toEqual(['1:01:40Neil ArmstrongNow']))
 
   // The clock is the only source of time: when it moves, the lines follow.
   await act(async () => useMissionClock.getState().jumpTo('apollo11-landing', 10))

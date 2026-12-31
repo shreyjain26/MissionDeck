@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { maxSpeed, stepFree, stepOrbit } from '../src/ship/flight'
 import { pointer, press, releaseAll } from '../src/ship/input'
 import type { Hazard } from '../src/ship/safety'
-import { KM_PER_PARSEC, type MutablePosition } from '../src/world/coords'
+import { MAX_SPEED_KM_S } from '../src/ship/timing'
+import type { MutablePosition } from '../src/world/coords'
 import { distanceBetween } from '../src/world/vec'
 
 const moon: Hazard = { name: 'Moon', centreKm: [0, 0, 0], radiusKm: 1_737, isStar: false }
@@ -33,7 +34,7 @@ test('the top speed grows with the distance, up to a limit', () => {
   expect(speed(100_000)).toBeGreaterThan(speed(1_000) * 300) // in open space: even faster
   expect(speed(1_000, true)).toBeGreaterThan(speed(1_000) * 2)
   expect(speed(1_000, false, true)).toBeLessThan(speed(1_000) / 2)
-  expect(speed(1e30, true)).toBeLessThan(100 * KM_PER_PARSEC)
+  expect(speed(1e30, true)).toBe(MAX_SPEED_KM_S)
   expect(speed(0)).toBeGreaterThan(0) // never completely stuck
 })
 
@@ -48,12 +49,22 @@ test('W flies where the ship is facing, and letting go stops it', () => {
   expect(Math.hypot(...ship.velocityKmS)).toBeLessThan(5)
 })
 
-test('S gets from Earth to the stars in under 10 seconds, without boost', () => {
-  const earth: Hazard = { name: 'Earth', centreKm: [0, 0, 0], radiusKm: 6_371, isStar: false }
-  ship.positionKm = [0, 0, 23_000]
-  press('test', 'back')
-  fly(10, [earth])
-  expect(ship.positionKm[2]).toBeGreaterThan(KM_PER_PARSEC)
+test('neither the keys nor scrolling fly faster than the ship can', () => {
+  ship.positionKm = [0, 0, 1e12]
+  press('a', 'back')
+  press('b', 'boost')
+  const speed = () => {
+    const before = ship.positionKm[2]
+    stepFree(ship, [moon], FRAME, 0.001)
+    return (ship.positionKm[2] - before) / FRAME
+  }
+  fly(3)
+  expect(speed()).toBeGreaterThan(MAX_SPEED_KM_S * 0.9)
+  expect(speed()).toBeLessThan(MAX_SPEED_KM_S * 1.001)
+  releaseAll()
+  fly(3)
+  pointer.zoom = -3
+  expect(speed()).toBeLessThan(MAX_SPEED_KM_S * 1.001)
 })
 
 test('even at 10 frames per second, one frame never covers the whole way to a surface', () => {

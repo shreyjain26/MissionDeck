@@ -1,54 +1,58 @@
 import { useEffect, useState } from 'react'
-import { hazardsNear } from '../ship/hazards'
-import { nearestHazard } from '../ship/safety'
-import { useShipStore } from '../ship/shipStore'
-import { distanceBetween } from '../world/vec'
-import { formatDistance, formatSpeed } from './format'
-import styles from './FlightStatus.module.css'
+import { type ShipState, useShipStore } from '../ship/shipStore'
+import styles from './Hud.module.css'
+import Icon from './Icon'
 
-const UPDATE_MS = 200 // 5 times a second is enough to read, and far cheaper than every frame
+const UPDATE_MS = 200
 
-function readings() {
-  const { positionKm, live } = useShipStore.getState()
-  const nearest = nearestHazard(positionKm, hazardsNear(positionKm))
-  const height = distanceBetween(positionKm, nearest.centreKm) - nearest.radiusKm
-  const place = nearest.name === 'star' ? 'the nearest star' : nearest.name
-  return `${formatSpeed(live.speedKmS)} · ${formatDistance(height)} from ${place}`
+function describe({ mode, trip, orbiting, manoeuvre, warning, live }: ShipState): string {
+  if (mode === 'rebound') return 'Moving to safety'
+  if (warning) return 'Too close'
+  if (live.wormhole > 0) return 'Wormhole'
+  if (trip) return trip.path.length < 1 ? 'Turning' : live.warp > 0.5 ? 'Top speed' : 'En route'
+  if (!orbiting) return 'Manual flight'
+  return manoeuvre === 'rendezvous' || orbiting.kind === 'site' ? 'Holding position' : 'Orbit stable'
 }
 
+// The name of the target below the compass, and what the ship is doing, at the top right.
 export default function FlightStatus() {
   const trip = useShipStore((state) => state.trip)
-  const mode = useShipStore((state) => state.mode)
   const orbiting = useShipStore((state) => state.orbiting)
   const skipTrip = useShipStore((state) => state.skipTrip)
   const takeControl = useShipStore((state) => state.takeControl)
-  const [text, setText] = useState(readings)
+  const [doing, setDoing] = useState(() => describe(useShipStore.getState()))
 
+  // The wormhole and the speed change without telling the panels, so look now and then.
   useEffect(() => {
-    const timer = setInterval(() => setText(readings()), UPDATE_MS)
-    return () => clearInterval(timer)
+    const update = () => setDoing(describe(useShipStore.getState()))
+    const timer = setInterval(update, UPDATE_MS)
+    const stopFollowing = useShipStore.subscribe(update)
+    return () => {
+      clearInterval(timer)
+      stopFollowing()
+    }
   }, [])
 
-  let doing = 'Flying free'
-  if (mode === 'rebound') doing = 'Moving to a safe distance'
-  else if (trip) doing = `Flying to ${trip.destination.name}`
-  else if (orbiting) doing = `At ${orbiting.name}`
-
+  const target = trip?.destination ?? orbiting
   return (
-    <div className={styles.status}>
-      <strong>{doing}</strong>
-      <span>{text}</span>
-      {orbiting?.fact && !trip && <p className={styles.fact}>{orbiting.fact}</p>}
-      {trip && (
-        <button type="button" onClick={skipTrip}>
-          Skip
-        </button>
-      )}
-      {(trip || orbiting) && (
-        <button type="button" onClick={takeControl}>
-          {trip ? 'Stop' : 'Fly free'}
-        </button>
-      )}
-    </div>
+    <>
+      <div className={styles.name}>
+        {target && <strong>{target.name}</strong>}
+        {orbiting?.fact && <p>{orbiting.fact}</p>}
+        {trip && (
+          <div className={styles.buttons}>
+            <button type="button" onClick={skipTrip}>
+              Skip
+            </button>
+            <button type="button" onClick={takeControl}>
+              Stop
+            </button>
+          </div>
+        )}
+      </div>
+      <p className={styles.badge} role="status">
+        <Icon name="orbit" /> {doing}
+      </p>
+    </>
   )
 }

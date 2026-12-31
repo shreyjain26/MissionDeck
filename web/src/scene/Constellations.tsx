@@ -30,6 +30,7 @@ import { LABEL_HEIGHT_PX, labelTexture } from './labelTexture'
 import { useReducedMotion } from './useReducedMotion'
 
 const BACKGROUND_STRENGTH = 0.22 // every constellation except the one we face
+const FAR_AWAY = 10 // parsecs from the Sun: the shapes only make sense from near it
 const COLOR = '#9db8ff'
 
 export default function Constellations() {
@@ -94,7 +95,9 @@ export default function Constellations() {
     const unitsPerPixel = (2 * Math.tan(MathUtils.degToRad(fov) / 2)) / size.height
     for (let i = 0; i < labels.length; i++) {
       let target = i === facing ? 1 : BACKGROUND_STRENGTH
+      if (scratch.offset.length() > FAR_AWAY) target = 0
       if (shown !== 'all') target = CONSTELLATIONS[i].id === shown ? 1 : 0
+      target *= 1 - useShipStore.getState().live.warp // out of the way at top speed
       const strength = MathUtils.damp(uStrength.value[i], target, 6, delta)
       uStrength.value[i] = strength
 

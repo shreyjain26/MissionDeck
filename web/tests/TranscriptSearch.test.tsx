@@ -28,7 +28,7 @@ test('picking a result jumps to that moment and flies to the landing site', asyn
   render(<TranscriptSearch />)
   type('tranq')
   await wait()
-  fireEvent.click(screen.getByRole('button', { name: /102:45:59 · Neil Armstrong/ }))
+  fireEvent.click(screen.getByRole('button', { name: /102:45:59.*Neil Armstrong/ }))
   expect(useMissionClock.getState().seconds).toBe(1089)
   expect(useShipStore.getState().trip?.destination.id).toBe('apollo11')
 })

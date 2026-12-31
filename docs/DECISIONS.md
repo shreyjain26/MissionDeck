@@ -4,6 +4,67 @@ Why MissionDeck works the way it does, newest phase first. Each phase also says 
 
 Add an entry when a choice was not obvious, or when we did something differently from `PLAN.md`.
 
+## Phase 5: The cockpit (finished 31 December 2026)
+
+The first version put the view in a box with four panels around it. Shrey found that it looked like a TV panel, so it was replaced by a cockpit modelled on a picture Shrey chose.
+
+### The cockpit
+
+**The view fills the whole window, and the cockpit is drawn over it.** *(Different from the plan, which had the view in a middle column.)* `Canopy.tsx` draws the window frame and the desk. The panels are tilted holograms, each projected by a lamp on the desk.
+
+**The target sits a little above the middle.** The instruments cover the bottom of the window, so `view.ts` shifts the picture up by 7% of its height. The aiming cross and the brackets around a planet use the same number.
+
+**Two panels: Navigation and Comms.** Each opens and closes with its title. On a phone they start closed, only one opens at a time, and it closes again when you choose where to go.
+
+**Cabin lights are light, not a theme with other colours.** With the lights on, the lamps glow, light falls on the metal of the frame and desk, and the glass of the panels turns warm. With the lights off, only the instruments and the holograms shine. Space stays dark in both. The switch is in `shipStore`; `cabinLights.ts` copies it to `data-theme` and remembers it in `localStorage`.
+
+**Four manoeuvres around a body** (`manoeuvres.ts`): Orbit, Approach (closer), Fly-by (past it, to the far side) and Rendezvous (hold still). They are planned as normal trips, so the same safety checks apply.
+
+**The star map shows the sky from the ship, not from Earth.** Near another star the constellations look different. The map is a tilted disc with the north pole in the middle, drawn as an SVG picture because it rarely changes.
+
+**Clicking the map is an extra for the mouse.** Its shapes are too small to be good buttons. With a keyboard, the list of destinations and the constellation menu do the same.
+
+**The red edge flashes once per second.** Quick flashes (more than three per second) can cause seizures. With `prefers-reduced-motion` it doesn't flash at all.
+
+**The Play button does nothing yet.** The recordings come in Phase 6.
+
+### Trips
+
+**The ship has a top speed: 1,000 times the speed of light,** by hand and on autopilot (`timing.ts`). Twice the cruise takes twice as long. Real spacecraft are far slower, but at the true speed of light Neptune would take four hours.
+
+**Long trips have turns.** The ship cruises in wide curves, leans into each one and slows down for it. Short trips are nearly straight. If a curve would enter a warning zone, it is left out.
+
+**Between the stars there are wormholes.** Even at top speed the nearest star is more than a day away. Trips longer than 8 billion km go through a wormhole; further away means longer inside. By hand you can't reach another star any more: pick it as a destination instead.
+
+| From Earth to | Seconds |
+| --- | --- |
+| Moon | 6.5 |
+| Mars | 14 |
+| Jupiter | 16 |
+| Saturn | 20 |
+| Uranus | 28 |
+| Neptune | 38 |
+| Proxima Centauri (wormhole) | 18 |
+| Betelgeuse (wormhole) | 25 |
+| Kepler-90 (wormhole) | 36 |
+
+**No more circling and barrel rolls on arrival.** Asked for by Shrey. Each body keeps its own gentle curve, and anything round is a wormhole.
+
+**With `prefers-reduced-motion` the wormhole is a still picture** that fades in and out.
+
+### How we know it is done
+
+- **Never too fast:** 670 real routes were measured. None goes above 93% of the top speed.
+- **Looked at in a real browser:** lights on and off, a long trip, a wormhole from start to end, the manoeuvres, the warning, a search with the API, less motion, and a phone-sized window upright and on its side.
+- **Keyboard only:** the ship can be flown into the warning zone of Betelgeuse using only the buttons and the space bar.
+- **The tests notice mistakes:** 22 bugs were planted on purpose. 16 were caught at first. The other six needed new tests, and are now caught too.
+- **Speed at 1280 × 720 on Shrey's Mac:** about 690 frames per second at Earth, 640 with the lights on, 540 at top speed and 620 in a wormhole (target: 60).
+
+### Not checked yet
+
+- The cockpit on a real phone.
+- With a real screen reader.
+
 ## All planets, other star systems, and Phase 4: the API (finished 31 December 2026)
 
 ### All eight planets
@@ -13,11 +74,11 @@ Add an entry when a choice was not obvious, or when we did something differently
 | | The trip | Around the planet |
 | --- | --- | --- |
 | Mercury | Quick, tight hook | A faint tail of sodium, blown away from the Sun (it is real) |
-| Venus | Everything turns backwards, like Venus itself | Thick yellow air |
+| Venus | A curve from the other side, because Venus spins backwards | Thick yellow air |
 | Jupiter | Long, wide sweep | Lightning at night and northern lights |
 | Saturn | Low glide over the rings | Rings, with the planet's shadow on them |
-| Uranus | The ship lies on its side, like Uranus | Thin rings, standing upright |
-| Neptune | A plunge through a blue spiral | Fast winds |
+| Uranus | The ship leans far over, like Uranus | Thin rings, standing upright |
+| Neptune | A deep plunge | Fast winds |
 
 **Names on the screen.** A planet far away is smaller than a pixel, so you couldn't find it. Each one now has a dot and a name that you can click. A name is hidden when a larger planet's name would overlap it, or when something is in front of the planet.
 
@@ -29,7 +90,7 @@ Add an entry when a choice was not obvious, or when we did something differently
 
 **The planets of a star are only drawn, and only watched by the safety system, near that star.** The trip planner looks at every planet close to the route.
 
-**A "Fly to" menu instead of buttons.** There are 75 places now. Phase 5 replaces it with a real panel.
+**A "Fly to" menu instead of buttons.** There are 75 places now. (Phase 5 replaced it with the Navigation panel.)
 
 ### Phase 4: the API
 
@@ -75,25 +136,25 @@ Add an entry when a choice was not obvious, or when we did something differently
 It changes on every frame. Replacing it would redraw the panels every time and leave garbage to clean up, which causes stutter. So the scene reads it with `getState()`, and the status panel looks 5 times a second. Values that rarely change (mode, warning, destination) are normal store values that panels can subscribe to.
 
 **The speed limit depends on the nearest surface.**
-Close to a planet, top speed is 1.5 times the height above the surface, per second. It rises to 6 times in open space, and boost triples it. That gives about 40,000 km/s at the starting point above Earth. Holding S reaches the distance of the nearest stars in under 10 seconds. (The first version used 0.7 everywhere, which felt very slow.) One frame never covers more than half the distance to the nearest surface, so a slow computer can't skip past a planet. Scrolling follows the same rule, so it works everywhere, with or without a selected planet.
+Close to a planet, top speed is 1.5 times the height above the surface, per second. It rises to 6 times in open space, and boost triples it. That gives about 40,000 km/s at the starting point above Earth. (The first version used 0.7 everywhere, which felt very slow. Since Phase 5 there is also a top speed for the whole ship.) One frame never covers more than half the distance to the nearest surface, so a slow computer can't skip past a planet. Scrolling follows the same rule, so it works everywhere, with or without a selected planet.
 
 **Trips are planned live, not stored as fixed curves.** *(Different from the plan.)*
 The plan had fixed waypoints and `CatmullRomCurve3`. But you can now set off from anywhere, so a fixed curve would rarely fit. `pipeline/routes.py` stores where each trip *ends*. `path.ts` works out the way there: a straight line, or, if a planet is in the way, a path like a string pulled tight around a ball. Its closest distance to a planet can be calculated exactly, so we can prove it is safe.
 
-**Every trip takes 2 to 10 seconds.**
-The speed grows many times over until halfway, then shrinks the same way. So a 5,000,000,000,000,000 km trip still leaves and arrives gently. Near the end we measure the distance *still to go*, because it is a small number and so more precise.
+**Trips leave and arrive gently.**
+Close to a planet the speed grows and shrinks in step with the distance. At first every trip took 2 to 10 seconds, however far it was. That didn't feel real, so Phase 5 added a top speed, turns and wormholes. Near the end we measure the distance *still to go*, because it is a small number and so more precise.
 
 **Each body has its own arrival.** Asked for by Shrey. The settings are in `src/ship/styles.ts`.
 
 | | The trip | Around the body |
 | --- | --- | --- |
-| Earth | Wide, calm turn; blue streaks | Blue air; northern lights at night |
+| Earth | Calm turn; blue streaks | Blue air; northern lights at night |
 | Moon | Low pass, then up again | Nothing: the Moon has no air |
-| Mars | Barrel roll through a red spiral | Dusty air and drifting storms |
+| Mars | Steep turn, low over the dust; red streaks | Dusty air and drifting storms |
 | Sun | Heavy curve; golden streaks | Flickering rays |
-| Other stars | Swing and spiral in the star's own colour | Rays in the star's own colour |
+| Other stars | A wormhole in the star's own colour | Rays in the star's own colour |
 
-These swoops bend the planned path, so the bent path is checked as well. If it would enter a warning zone, the ship flies the plain path instead.
+These swoops and the turns of a long trip bend the planned path, so the bent path is checked as well. If it would enter a warning zone, the ship flies the plain path instead.
 
 **Safety distances.**
 

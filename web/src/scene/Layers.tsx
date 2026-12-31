@@ -7,6 +7,7 @@ import { toStarLayerOffset } from '../world/coords'
 import { useDisplayStore } from './displayStore'
 import { solarSystemPass } from './solarSystemPass'
 import Warp from './Warp'
+import Wormhole from './Wormhole'
 
 type Props = {
   stars: ReactNode // drawn first, 1 unit = 1 parsec
@@ -44,6 +45,7 @@ export default function Layers({ stars, children }: Props) {
     <>
       {createPortal(starContents, starScene)}
       {children}
+      <Wormhole />
       <EffectComposer scene={starScene} autoClear={false}>
         <primitive object={solarSystem} />
         <Bloom

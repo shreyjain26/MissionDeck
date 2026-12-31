@@ -3,6 +3,7 @@ import { KM_PER_PARSEC, type MutablePosition, type Position } from '../world/coo
 import { loadedStars, nearestStar } from '../world/stars'
 import { EXOPLANETS, SYSTEMS } from '../world/systems'
 import type { Hazard } from './safety'
+import { WORMHOLE_FROM_KM } from './timing'
 
 const toHazard = ({ id, name, positionKm, radiusKm }: World): Hazard => ({
   name,
@@ -14,6 +15,7 @@ const BODY_HAZARDS = BODIES.map(toHazard)
 const EXOPLANET_HAZARDS = EXOPLANETS.map(toHazard)
 
 const NEAR_THE_LINE = 100 // radii: further from a trip's line than this can't matter
+const WIDEST_CURVE = 0.15 // of its length: how far a trip can turn away from that line
 
 export function starHazard(star: number): Hazard {
   const { positions, radiiKm } = loadedStars()!
@@ -64,7 +66,10 @@ function isNearLine(centre: Position, radiusKm: number, from: Position, to: Posi
   const lengthSquared = dx * dx + dy * dy + dz * dz
   const along = lengthSquared > 0 ? (x * dx + y * dy + z * dz) / lengthSquared : 0
   const t = Math.max(0, Math.min(1, along))
-  return Math.hypot(x - dx * t, y - dy * t, z - dz * t) < radiusKm * NEAR_THE_LINE
+  const away = Math.hypot(x - dx * t, y - dy * t, z - dz * t)
+  if (away < radiusKm * NEAR_THE_LINE) return true
+  const length = Math.sqrt(lengthSquared)
+  return length <= WORMHOLE_FROM_KM && away < length * WIDEST_CURVE // the way there can curve
 }
 
 /** Everything close to the straight line between two points, for planning a trip. */

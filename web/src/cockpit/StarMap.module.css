@@ -1,0 +1,78 @@
+.title {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  margin: 0;
+  font-size: 1em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title svg {
+  color: var(--holo);
+}
+
+.map {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.map path,
+.map circle,
+.map ellipse {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.grid {
+  stroke: rgb(94 160 255 / 20%);
+  stroke-width: 0.6;
+}
+
+.spokes {
+  stroke: url('#spokes');
+  stroke-width: 0.7;
+}
+
+.lines {
+  stroke: rgb(110 165 255 / 50%);
+  stroke-width: 0.8;
+}
+
+.lines[data-chosen='true'] {
+  stroke: #d9f6ff;
+  stroke-width: 1.8;
+}
+
+.stars {
+  stroke: #e2f1ff;
+}
+
+.marker {
+  stroke: var(--beacon);
+  stroke-width: 1.7;
+}
+
+.captions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35em 0.9em;
+  align-items: center;
+}
+
+.captions label {
+  display: contents;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 0.85em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.captions select {
+  width: 100%;
+}

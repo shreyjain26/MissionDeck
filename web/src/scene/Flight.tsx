@@ -5,10 +5,11 @@ import { listenToKeyboard } from '../ship/input'
 import { useShipStore } from '../ship/shipStore'
 import { stepShip } from '../ship/stepShip'
 import { useReducedMotion } from './useReducedMotion'
+import { VIEW_SHIFT, view as windowView } from './view'
 
-const NORMAL_FOV = 50 // degrees
-const WARP_FOV = 28 // extra degrees at full warp: a wider view feels faster
+const WARP_FOV = 20 // extra degrees at full warp: a wider view feels faster
 const SHAKE = 0.02 // radians
+const NORMAL_FOV = windowView.fov
 
 // Moves the ship once per frame, then points the camera the way the ship points.
 export default function Flight() {
@@ -30,8 +31,13 @@ export default function Flight() {
       view.rotateY(Math.sin(time * 83) * SHAKE * live.shake)
     }
     const fov = NORMAL_FOV + (reducedMotion.matches ? 0 : WARP_FOV * live.warp)
-    if (fov !== view.fov) {
+    if (fov !== view.fov || !view.view) {
+      view.view ??= {
+        ...{ enabled: true, fullWidth: 1, fullHeight: 1 },
+        ...{ offsetX: 0, offsetY: VIEW_SHIFT, width: 1, height: 1 },
+      }
       view.fov = fov
+      windowView.fov = fov
       view.updateProjectionMatrix()
     }
   }, -1)

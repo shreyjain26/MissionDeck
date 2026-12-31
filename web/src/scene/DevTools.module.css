@@ -1,0 +1,14 @@
+/* Only for development: in the lower corners of the view, where they cover no panels. */
+.debug {
+  position: fixed;
+  right: calc(clamp(230px, 20vw, 320px) + 32px);
+  bottom: 100px;
+  z-index: 10;
+  width: 240px;
+}
+
+.stats {
+  top: auto !important; /* the counter sets its own place, so this must be stronger */
+  bottom: 100px;
+  left: calc(clamp(230px, 20vw, 320px) + 32px) !important;
+}

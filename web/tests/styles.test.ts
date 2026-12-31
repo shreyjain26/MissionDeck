@@ -10,9 +10,9 @@ test('every planet, the Moon and the Sun have their own style', () => {
   expect(new Set(styles).size).toBe(BODIES.length)
 })
 
-test('barrel rolls are always whole, so the ship ends the right way up', () => {
+test('no arrival circles around the body: the curves stay gentle', () => {
   for (const destination of DESTINATIONS) {
-    expect(Number.isInteger(styleFor(destination).rolls)).toBe(true)
+    expect(Math.abs(styleFor(destination).swing)).toBeLessThanOrEqual(1)
   }
 })
 

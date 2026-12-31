@@ -12,6 +12,7 @@ export type Destination = {
   lookAtKm: Position // what the ship faces there: the centre of the body, or a point in the sky
   radiusKm: number | null // the size of that body, or null for open sky
   constellation: string | null // show only this one on arrival
+  normally?: Destination // for a manoeuvre around a body: the same place with its usual orbit
 }
 
 /** The pipeline and the API send the same fields. */

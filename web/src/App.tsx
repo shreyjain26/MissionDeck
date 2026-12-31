@@ -1,12 +1,6 @@
 import { Suspense, lazy } from 'react'
 import styles from './App.module.css'
-import ApiStatus from './cockpit/ApiStatus'
-import ConstellationPicker from './cockpit/ConstellationPicker'
-import DestinationMenu from './cockpit/DestinationMenu'
-import FlightPad from './cockpit/FlightPad'
-import FlightStatus from './cockpit/FlightStatus'
-import MissionPanel from './cockpit/MissionPanel'
-import Warning from './cockpit/Warning'
+import Cockpit from './cockpit/Cockpit'
 import ErrorBoundary from './ErrorBoundary'
 import Scene from './scene/Scene'
 
@@ -19,27 +13,20 @@ const sceneError = (
   </p>
 )
 
-// The whole page: the 3D view, with a small bar of ordinary HTML on top.
+// The whole page: the cockpit, with the 3D view in its window.
 export default function App() {
   return (
-    <main className={styles.app}>
-      <ErrorBoundary fallback={sceneError}>
-        <Scene />
-      </ErrorBoundary>
-      <FlightStatus />
-      <Warning />
-      <FlightPad />
-      <div className={styles.bar}>
-        <DestinationMenu />
-        <ConstellationPicker />
-        <MissionPanel />
-        <ApiStatus />
-      </div>
+    <>
+      <Cockpit>
+        <ErrorBoundary fallback={sceneError}>
+          <Scene />
+        </ErrorBoundary>
+      </Cockpit>
       {DebugPanel && (
         <Suspense fallback={null}>
           <DebugPanel />
         </Suspense>
       )}
-    </main>
+    </>
   )
 }

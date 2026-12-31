@@ -2,6 +2,7 @@ import { Stats } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import Constellations from './Constellations'
+import styles from './DevTools.module.css'
 import Exoplanets from './Exoplanets'
 import Flight from './Flight'
 import Layers from './Layers'
@@ -48,7 +49,7 @@ export default function Scene() {
         <OtherStars />
       </Layers>
       <PointerControls />
-      {import.meta.env.DEV && <Stats />}
+      {import.meta.env.DEV && <Stats className={styles.stats} />}
     </Canvas>
   )
 }

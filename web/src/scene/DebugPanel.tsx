@@ -1,6 +1,7 @@
 import { Leva, button, folder, useControls } from 'leva'
 import { useShipStore } from '../ship/shipStore'
 import { DESTINATIONS } from '../world/destinations'
+import styles from './DevTools.module.css'
 import { useDisplayStore } from './displayStore'
 
 const { starBrightness, bloom } = useDisplayStore.getInitialState()
@@ -32,5 +33,9 @@ export default function DebugPanel() {
       ),
     ),
   })
-  return <Leva collapsed />
+  return (
+    <div className={styles.debug}>
+      <Leva collapsed fill />
+    </div>
+  )
 }

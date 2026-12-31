@@ -1,0 +1,207 @@
+.place {
+  position: absolute;
+  top: 11%;
+  bottom: 19%;
+  z-index: 4;
+  width: clamp(248px, 21.5vw, 380px);
+  font-size: clamp(12px, 0.92vw, 16px);
+  pointer-events: none; /* clicks beside a closed panel go through to the stars */
+  perspective: 1100px;
+}
+
+.place[data-panel='navigation'] {
+  left: 2.6vw;
+  perspective-origin: 130% 45%;
+}
+
+.place[data-panel='comms'] {
+  right: 2.6vw;
+  perspective-origin: -30% 45%;
+}
+
+/* The outer edge is closest to the pilot. */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 1.1em 1.2em 1.6em;
+  background:
+    linear-gradient(to top, rgb(70 235 225 / 13%), transparent 45%),
+    var(--glass);
+  pointer-events: auto;
+  /* The bottom edge comes to a blunt point, above the projector. */
+  clip-path: polygon(0 0, 100% 0, 100% 96%, 50% 100%, 0 96%);
+  transition: background 0.6s;
+}
+
+[data-panel='navigation'] .panel {
+  transform: rotateY(19deg) rotateX(3deg);
+  transform-origin: 0 50%;
+}
+
+[data-panel='comms'] .panel {
+  transform: rotateY(-19deg) rotateX(3deg);
+  transform-origin: 100% 50%;
+}
+
+/* Bright corners and thin edges, drawn with gradients. */
+.corners {
+  --bright: linear-gradient(var(--holo), var(--holo));
+  --thin: linear-gradient(var(--edge), var(--edge));
+
+  position: absolute;
+  inset: 0 0 4%;
+  background:
+    var(--bright) 0 0 / 16px 2px,
+    var(--bright) 0 0 / 2px 16px,
+    var(--bright) 100% 0 / 16px 2px,
+    var(--bright) 100% 0 / 2px 16px,
+    var(--bright) 0 100% / 16px 2px,
+    var(--bright) 0 100% / 2px 16px,
+    var(--bright) 100% 100% / 16px 2px,
+    var(--bright) 100% 100% / 2px 16px,
+    var(--thin) 0 0 / 100% 1px,
+    var(--thin) 0 0 / 1px 100%,
+    var(--thin) 100% 0 / 1px 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.heading {
+  margin: 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 1.35em;
+  font-weight: 500;
+}
+
+.heading button {
+  display: flex;
+  gap: 0.7em;
+  align-items: center;
+  width: 100%;
+  padding: 0.1em 0 0.55em;
+  border: 0;
+  background: none;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.heading svg {
+  flex: none;
+  color: var(--holo);
+  filter: drop-shadow(0 0 5px var(--holo));
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 0.8em;
+}
+
+/* Light from the projector on the dashboard. */
+.beam {
+  position: absolute;
+  bottom: -8.6vh;
+  left: 50%;
+  width: 34%;
+  height: 11.5vh;
+  background: linear-gradient(to top, rgb(94 242 230 / 50%), transparent);
+  clip-path: polygon(42% 100%, 58% 100%, 100% 0, 0 0);
+  filter: blur(5px);
+  transform: translateX(-50%);
+}
+
+.place[data-open='false'] .panel {
+  height: auto;
+  padding: 0.6em 0.9em;
+  clip-path: none;
+}
+
+.place[data-open='false'] .corners {
+  bottom: 0;
+}
+
+.place[data-open='false'] .heading {
+  border: 0;
+}
+
+.place[data-open='false'] .heading button {
+  padding: 0;
+}
+
+/* A new panel is projected upwards. */
+@media (prefers-reduced-motion: no-preference) {
+  .place[data-open='true'] .panel {
+    animation: project 0.45s ease-out;
+  }
+
+  @keyframes project {
+    from {
+      opacity: 0;
+      clip-path: polygon(20% 90%, 80% 90%, 80% 96%, 50% 100%, 20% 96%);
+    }
+  }
+}
+
+/* On a phone: two icons in the corners. An open panel is flat and covers the view. */
+@media (max-width: 799px) {
+  .place {
+    top: 10px;
+    bottom: auto;
+    width: auto;
+    font-size: 14px;
+    perspective: none;
+  }
+
+  .place[data-panel='navigation'] {
+    left: 10px;
+  }
+
+  .place[data-panel='comms'] {
+    right: 10px;
+  }
+
+  .place .panel {
+    transform: none;
+  }
+
+  .place[data-open='false'] .panel {
+    padding: 9px;
+  }
+
+  .place[data-open='false'] .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .place[data-open='true'] {
+    right: 10px;
+    bottom: 150px;
+    left: 10px;
+    z-index: 6;
+  }
+
+  .place[data-open='true'] .panel {
+    background: var(--glass-solid);
+  }
+
+  .beam {
+    display: none;
+  }
+}
+
+/* A phone on its side: closed panels are only icons. */
+@media (max-height: 499px) {
+  .place {
+    top: 8px;
+    bottom: 78px;
+  }
+}

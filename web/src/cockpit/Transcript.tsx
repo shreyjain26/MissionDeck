@@ -3,7 +3,7 @@ import { fetchMission, fetchUtterances } from '../api/client'
 import type { Mission, Utterance } from '../api/types'
 import { useMissionClock } from '../mission/missionClock'
 import { formatMissionTime } from './format'
-import styles from './MissionPanel.module.css'
+import styles from './Comms.module.css'
 
 const BEFORE = 30 // seconds of the recording to show before the chosen moment
 const AFTER = 90
@@ -38,7 +38,7 @@ export default function Transcript({ missionId }: { missionId: string }) {
   const current = lines.findLastIndex((line) => line.time <= seconds)
   return (
     <>
-      <h2 className={styles.title}>{mission.title}</h2>
+      <h3 className={styles.title}>{mission.title}</h3>
       <ol className={styles.lines}>
         {lines.map((line, i) => (
           <li
@@ -46,9 +46,10 @@ export default function Transcript({ missionId }: { missionId: string }) {
             ref={i === current ? currentLine : undefined}
             aria-current={i === current ? 'time' : undefined}
           >
-            <small>
-              {formatMissionTime(mission.start + line.time)} · {mission.speakers[line.speaker].name}
-            </small>
+            <span className={styles.source}>
+              <span>{formatMissionTime(mission.start + line.time)}</span>
+              <span>{mission.speakers[line.speaker].name}</span>
+            </span>
             {line.text}
           </li>
         ))}

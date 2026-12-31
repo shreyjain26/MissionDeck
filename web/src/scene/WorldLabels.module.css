@@ -8,7 +8,7 @@
   padding: 6px;
   border: 0;
   background: none;
-  color: var(--fg);
+  color: var(--on-space);
   font-size: 12px;
   white-space: nowrap;
   cursor: pointer;

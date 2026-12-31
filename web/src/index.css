@@ -1,14 +1,35 @@
+/* Outside it is always dark, and the holograms always glow. The cabin lights change the cabin. */
 :root {
-  --bg: #05070d;
-  --fg: #e6ebf5;
-  --accent: #5b8cff;
-  --beacon: #ffb347;
+  --bg: #04070c;
+  --fg: #e8fbfb;
+  --muted: #92bfc4;
+  --holo: #5ef2e6; /* the colour of the projectors */
+  --accent: var(--holo);
+  --beacon: #ffb257;
   --danger: #ff5a4d;
-  --glass: rgb(20 28 46 / 70%);
+  --glass: rgb(5 24 34 / 68%);
+  --glass-solid: rgb(5 20 29 / 97%);
+  --edge: rgb(110 225 225 / 30%);
+  --control: rgb(110 225 225 / 9%);
+  --chosen: rgb(60 215 205 / 24%);
+  --readout: #effeff;
+  --space: #000;
+  --on-space: #e6ebf5;
 
   color: var(--fg);
   background: var(--bg);
-  font-family: system-ui, sans-serif;
+  color-scheme: dark;
+  accent-color: var(--holo);
+  font-family: 'Avenir Next', Bahnschrift, 'Segoe UI', Roboto, system-ui, sans-serif;
+}
+
+/* Cabin lights on: warm light falls on the glass of the panels too. */
+:root[data-theme='light'] {
+  --glass: rgb(48 47 46 / 74%);
+  --glass-solid: rgb(40 40 40 / 97%);
+  --edge: rgb(255 226 188 / 42%);
+  --muted: #cfc8ba;
+  --control: rgb(255 226 188 / 13%);
 }
 
 body {
@@ -17,4 +38,49 @@ body {
 
 #root {
   height: 100vh;
+  height: 100dvh; /* on a phone: without the part behind the address bar */
+}
+
+* {
+  scrollbar-color: var(--edge) transparent;
+  scrollbar-width: thin;
+}
+
+/* :where() makes these easy to override: any class of a component wins. */
+:where(button, select, input) {
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--control);
+  color: inherit;
+  font: inherit;
+}
+
+:where(button) {
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+:where(button:disabled) {
+  cursor: default;
+}
+
+:where(button[aria-pressed='true']) {
+  border-color: var(--holo);
+  background: var(--chosen);
+  box-shadow: 0 0 9px rgb(94 242 230 / 40%);
+}
+
+:where(select) {
+  max-width: 100%;
+  padding: 3px 6px;
+}
+
+:where(option, optgroup) {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+:where(button, select, input, summary):focus-visible {
+  outline: 2px solid var(--holo);
+  outline-offset: 1px;
 }

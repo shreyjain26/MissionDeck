@@ -5,7 +5,8 @@ import { useMissionClock } from '../mission/missionClock'
 import { useShipStore } from '../ship/shipStore'
 import { getDestination } from '../world/destinations'
 import { formatMissionTime } from './format'
-import styles from './MissionPanel.module.css'
+import styles from './Comms.module.css'
+import Icon from './Icon'
 
 const WAIT_MS = 250 // search when the typing pauses, not after every letter
 
@@ -39,7 +40,9 @@ export default function TranscriptSearch() {
   return (
     <>
       <label className={styles.search}>
-        Words that were said
+        <span className={styles.title}>
+          <Icon name="search" /> Transcript search
+        </span>
         <input
           type="search"
           value={words}
@@ -59,9 +62,10 @@ export default function TranscriptSearch() {
           {results.map((result) => (
             <li key={`${result.mission}-${result.time}-${result.snippet}`}>
               <button type="button" onClick={() => open(result)}>
-                <small>
-                  {formatMissionTime(result.mission_time)} · {result.speaker_name}
-                </small>
+                <span className={styles.source}>
+                  <span>{formatMissionTime(result.mission_time)}</span>
+                  <span>{result.speaker_name}</span>
+                </span>
                 {result.snippet}
               </button>
             </li>

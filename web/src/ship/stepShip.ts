@@ -23,7 +23,7 @@ export function stepShip(seconds: number, radiansPerPixel: number, reducedMotion
   if ((ship.trip || ship.orbiting) && wantsControl()) ship.takeControl()
 
   // takeControl may have changed the mode, so ask again.
-  const { mode, trip, rebound, orbiting } = useShipStore.getState()
+  const { mode, trip, rebound, orbiting, manoeuvre } = useShipStore.getState()
   if (mode === 'rebound' && rebound) {
     rebound.secondsIn += delta
     ship.live.shake = reducedMotion ? 0 : Math.exp(-SHAKE_FADE * rebound.secondsIn)
@@ -49,7 +49,8 @@ export function stepShip(seconds: number, radiansPerPixel: number, reducedMotion
             hazards,
             delta,
             radiansPerPixel,
-            orbiting.kind !== 'site' && !reducedMotion, // hover above a landing site
+            // Hover above a landing site, and hold still in a rendezvous.
+            orbiting.kind !== 'site' && manoeuvre !== 'rendezvous' && !reducedMotion,
           )
         : stepFree(ship, hazards, delta, radiansPerPixel)
     if (hit) startRebound(ship, hit)
@@ -67,6 +68,7 @@ function startRebound(ship: ShipState, hazard: Hazard): void {
   ship.velocityKmS.fill(0)
   ship.spin.set(0, 0, 0)
   ship.live.warp = 0
+  ship.live.wormhole = 0
   keepLean(ship)
   pointer.zoom = 0
   useShipStore.setState({
