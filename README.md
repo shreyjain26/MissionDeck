@@ -1,1 +1,60 @@
 # MissionDeck
+
+A browser spaceship cockpit: fly through a correctly scaled universe of real stars and planets, visit the Apollo landing sites, and hear the real mission audio.
+
+Early days: Phase 0 (setup) shows a spinning cube and an API status check. The full plan is in [docs/PLAN.md](docs/PLAN.md).
+
+## Setup
+
+You need Node, [pnpm](https://pnpm.io) and [uv](https://docs.astral.sh/uv/). On a Mac: `brew install node pnpm uv`.
+
+```sh
+uv sync
+cd web
+pnpm install
+pnpm exec playwright install --only-shell chromium   # for pnpm shot
+```
+
+## Run
+
+Use two terminals, both starting in the repo root:
+
+```sh
+cd api && uv run uvicorn api.main:app --reload --port 8000
+```
+
+```sh
+cd web && pnpm dev
+```
+
+Then open http://localhost:5173.
+
+## Check
+
+Run each line from the repo root:
+
+```sh
+cd web && pnpm typecheck && pnpm test && pnpm lint
+cd api && uv run pytest -q && uv run ruff check . && uv run ruff format --check .
+cd web && pnpm shot   # saves web/shots/latest.png
+```
+
+## CI/CD
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs the checks above on every pull request and every push to `main`. The screenshot is attached to each run under "Artifacts".
+
+When the checks pass on `main`, the web app deploys to Cloudflare Pages. That step is skipped until you set it up:
+
+1. In Cloudflare, create a Pages project named `missiondeck` (Direct Upload, production branch `main`).
+2. Create an API token with the "Cloudflare Pages: Edit" permission.
+3. In the GitHub repo, under Settings → Secrets and variables → Actions, add the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`.
+
+The API isn't deployed yet; its host gets chosen in Phase 7. Until then the live site shows "API: offline".
+
+## Folders
+
+- `web/`: the browser app (React, TypeScript, Three.js)
+- `api/`: the FastAPI server
+- `pipeline/`: Python scripts that build the data files (Phase 1)
+- `data/`: downloaded and generated data, not committed
+- `docs/`: the plan and notes
