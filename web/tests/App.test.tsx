@@ -7,6 +7,8 @@ import Scene from '../src/scene/Scene'
 // jsdom can't draw 3D, so a stand-in replaces the scene here. The real one is
 // checked by the screenshot job.
 vi.mock('../src/scene/Scene')
+// The debug panel loads late and has buttons with the same names. Visitors never get it.
+vi.mock('../src/scene/DebugPanel', () => ({ default: () => null }))
 vi.mock('../src/api/health')
 
 test('shows the scene and the controls', async () => {
