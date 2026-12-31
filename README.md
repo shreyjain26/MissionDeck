@@ -2,7 +2,7 @@
 
 A browser spaceship cockpit: fly through a correctly scaled universe of real stars and planets, visit the Apollo landing sites, and hear the real mission audio.
 
-Early days: Phase 0 (setup) shows a spinning cube and an API status check. The full plan is in [docs/PLAN.md](docs/PLAN.md).
+Early days: you can fly through the real stars and constellations, visit the Sun, Earth, Moon and Mars, and look down on the six Apollo landing sites. The API (Phase 4), the full cockpit and the mission audio come next. The full plan is in [docs/PLAN.md](docs/PLAN.md), and the reasons behind it in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Setup
 
@@ -23,6 +23,8 @@ uv run python -m pipeline.build
 
 This downloads the source files (about 110 MB, first time only) and writes the app's data files to `data/out/`. Sources and licences are in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
+The web app needs these files, so do this before running it.
+
 ## Run
 
 Use two terminals, both starting in the repo root:
@@ -37,6 +39,17 @@ cd web && pnpm dev
 
 Then open http://localhost:5173.
 
+## Fly
+
+| Do this | To |
+| --- | --- |
+| Click a planet, a star or a button | Fly there (Skip arrives at once) |
+| Scroll, pinch, or W and S | Move forwards and backwards |
+| Drag | Look around, or circle the planet you're at |
+| A and D, or the arrow keys | Turn |
+| Q and E | Roll |
+| Hold Shift | Boost |
+
 ## Check
 
 Run each line from the repo root:
@@ -45,6 +58,7 @@ Run each line from the repo root:
 cd web && pnpm typecheck && pnpm test && pnpm lint
 uv run pytest -q && uv run ruff check . && uv run ruff format --check .
 cd web && pnpm shot   # saves web/shots/latest.png
+cd web && pnpm shot:compare   # compares three views with web/shots/reference/
 ```
 
 ## CI/CD

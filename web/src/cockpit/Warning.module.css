@@ -1,0 +1,18 @@
+.warning {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 16px;
+  border: 2px solid var(--danger);
+  border-radius: 8px;
+  background: rgb(70 8 8 / 85%);
+  transform: translateX(-50%);
+}
+
+.warning p {
+  margin: 0;
+}

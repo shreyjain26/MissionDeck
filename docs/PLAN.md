@@ -107,60 +107,68 @@ Python is the right tool here: it has the best astronomy libraries, and all the 
 
 **The core problem is scale.** The Moon is about 384,000 km away; the nearest star is about 40 trillion km away. A graphics card uses 32-bit floats, which lose precision with numbers that large, so objects jitter and flicker. The fix is two standard techniques, below.
 
-- [ ] **2.1 Understand scale first.**
+- [x] **2.1 Understand scale first.**
   - Uses: Claude Code as a tutor; a one-page note `docs/scale.md`.
   - How: learn “floating origin” (the camera stays at 0,0,0 and the universe moves around it) and “scale layers” (near objects in thousands of km, stars in parsecs). Write the note in your own words before any code.
-- [ ] **2.2 Build the scale system.**
+- [x] **2.2 Build the scale system.**
   - Uses: plain TypeScript, a `world/coords.ts` module; JavaScript numbers are 64-bit, so true positions stay exact on the CPU.
   - How: the ship’s true position is stored in kilometres. Every frame, each object’s position is computed relative to the ship and only then handed to Three.js. Unit-test the conversions with Vitest.
-- [ ] **2.3 Two render layers.**
+- [x] **2.3 Two render layers.**
   - Uses: react-three-fiber, two scenes drawn in order (stars first, then solar system), `logarithmicDepthBuffer`.
   - How: the star layer uses parsecs relative to the ship, so stars move when you travel far; the solar-system layer uses 1 unit = 1,000 km.
-- [ ] **2.4 Stars that look like stars.**
+- [x] **2.4 Stars that look like stars.**
   - Uses: `THREE.Points` with a custom shader; `stars.bin`.
   - How: brightness and size from magnitude, colour from colour index, additive blending, a soft glow. Stars stay a few pixels wide however far away they are. Optionally compare with the `three-starmap` package before writing your own.
-- [ ] **2.5 Constellation lines.**
+  - Added: draw the Sun as a star too. It is missing from `stars.bin`, so from 50 parsecs away nothing would show where it is.
+  - Added: a gentle twinkle for distant stars, off when `prefers-reduced-motion` is set.
+- [x] **2.5 Constellation lines.**
   - Uses: `LineSegments` built from `constellations.json`.
   - How: a toggle to show or hide them; labels from drei `<Html>` or `<Text>`.
-- [ ] **2.6 Sun, Earth, Moon, Mars.**
+  - Added: lines that draw themselves and vanish again, a ring around each star that belongs, and a menu to show all, none or just one constellation. With all of them on, the one you face is brighter. Names are drawn in the star layer, so planets cover them.
+- [x] **2.6 Sun, Earth, Moon, Mars.**
   - Uses: sphere meshes with textures, `MeshStandardMaterial`, a point light at the Sun, a bloom effect (`@react-three/postprocessing`).
   - How: real radii and positions from `bodies.json`; Earth’s tilt and a slow rotation; the Sun as a bright glowing sphere.
-- [ ] **2.7 Landing-site markers.**
+  - Added: when the Sun gets too small to see as a sphere, hand over smoothly to its star point from 2.4. Skip drawing any body smaller than a pixel.
+  - Added: a star the ship flies close to becomes a glowing sphere like the Sun. Its size has to be estimated from its brightness and colour in the pipeline, because the catalogue has no star sizes.
+- [x] **2.7 Landing-site markers.**
   - Uses: a `latLonToVector3` helper.
   - How: a small beacon on the Moon’s surface for each Apollo site, clickable, with a label.
-- [ ] **2.8 Debug controls.**
+- [x] **2.8 Debug controls.**
   - Uses: `leva` (a debug panel), drei `<OrbitControls>` and `<Stats>`.
   - How: buttons to jump the camera to each body; sliders for star brightness and bloom. This panel is hidden in production.
-- [ ] **2.9 Visual check.**
+  - Changed: no `<OrbitControls>`, because it moves the camera away from (0, 0, 0). The ship moves instead (see Phase 3).
+- [x] **2.9 Visual check.**
   - Uses: the Playwright screenshot script.
-  - How: save reference screenshots (sky from Earth, Moon close-up, view from 50 pc) and compare against them after changes.
+  - How: save reference screenshots (sky from Earth, Moon close-up, view from 50 pc) and compare against them after changes: `pnpm shot:compare`.
 
 ## Phase 3 — Navigation (week 4)
 
 **Done when:** you can fly freely with the keyboard, pick a destination and ride a smooth set path there with a warp effect, and flying at the Sun triggers a warning, then pushes the ship back to a safe distance.
 
-- [ ] **3.1 Ship state.**
+- [x] **3.1 Ship state.**
   - Uses: a Zustand store `shipStore`.
   - How: true position (km, 64-bit), velocity, orientation (quaternion), mode (`free` | `autopilot` | `rebound`), cabin lights on/off. Everything else reads from here, so the cockpit UI later just displays this state.
-- [ ] **3.2 Input layer.**
+- [x] **3.2 Input layer.**
   - Uses: your own `input.ts`.
   - How: keyboard (W/S thrust, A/D yaw, arrows pitch, Q/E roll, Shift boost), on-screen buttons and touch all map to the same actions, so Phase 5’s control panel needs no new logic.
-- [ ] **3.3 Free flight with distance-based speed.**
+- [x] **3.3 Free flight with distance-based speed.**
   - Uses: `useFrame` update loop, time step `delta`.
   - How: the maximum speed scales with the distance to the nearest body (slow near the Moon, very fast between stars). This one rule makes a huge universe flyable. Add gentle damping so the ship doesn’t drift forever.
-- [ ] **3.4 Set paths for autopilot.**
+- [x] **3.4 Set paths for autopilot.**
   - Uses: `CatmullRomCurve3` (or Bezier) curves; route definitions in `data/routes.json` from the pipeline.
   - How: each route is a list of waypoints (e.g. Earth orbit → an arc → lunar orbit → the landing site). The ship moves along it with ease-in/ease-out and looks slightly ahead along the curve. Selecting a constellation only rotates the ship to face it.
-- [ ] **3.5 Fast-forward and warp.**
+  - Changed: paths are planned live, because a trip can start anywhere. See `docs/DECISIONS.md`.
+  - Added: click any planet or star to fly there.
+- [x] **3.5 Fast-forward and warp.**
   - Uses: a time-compression curve; a star-streak shader; a field-of-view change.
   - How: long legs of a route are compressed into 5–8 seconds; stars stretch into streaks while warping. A “skip” button jumps to arrival.
-- [ ] **3.6 Proximity warning and rebound.**
+- [x] **3.6 Proximity warning and rebound.**
   - Uses: your `safety.ts`, checked every frame against every body.
   - How: each body has a warning radius and a safety radius (the Sun’s is much larger). In the warning zone: an on-screen warning, an alarm and forced slowing. At the safety radius: the ship switches to `rebound` mode, gets pushed outward with a short camera shake, then hands control back once it’s safe. Autopilot paths are checked so they never cross a safety radius.
-- [ ] **3.7 Arrival behaviour.**
+- [x] **3.7 Arrival behaviour.**
   - Uses: the ship store and a slow orbit animation.
   - How: on arrival the ship eases into a slow orbit or hover around the target, and the store emits an `arrived` event that Phase 6 uses to start the mission audio.
-- [ ] **3.8 Tests.**
+- [x] **3.8 Tests.**
   - Uses: Vitest.
   - How: test the safety maths (never ends inside a safety radius), the speed scaling and path sampling, without the browser.
 
