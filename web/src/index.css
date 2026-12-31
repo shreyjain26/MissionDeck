@@ -1,0 +1,18 @@
+:root {
+  --bg: #05070d;
+  --fg: #e6ebf5;
+  --accent: #5b8cff;
+  --glass: rgb(20 28 46 / 70%);
+
+  color: var(--fg);
+  background: var(--bg);
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  height: 100vh;
+}

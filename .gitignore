@@ -1,0 +1,17 @@
+# Generated and downloaded data (rebuild with the pipeline)
+data/raw/*
+data/out/*
+!data/**/.gitkeep
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+.DS_Store
