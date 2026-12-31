@@ -16,7 +16,12 @@ export type ShipState = {
   velocityKmS: MutablePosition
   orientation: Quaternion
   spin: Vector3 // how fast it is turning: pitch, yaw, roll, in radians per second
-  live: { warp: number; shake: number; speedKmS: number } // warp and shake go from 0 to 1
+  live: {
+    warp: number // 0 to 1
+    shake: number // 0 to 1
+    roll: number // radians the view leans during a trip
+    speedKmS: number
+  }
 
   // These change now and then, and panels can subscribe to them.
   mode: Mode
@@ -43,7 +48,7 @@ function newShip() {
     velocityKmS: [0, 0, 0] as MutablePosition,
     orientation,
     spin: new Vector3(),
-    live: { warp: 0, shake: 0, speedKmS: 0 },
+    live: { warp: 0, shake: 0, roll: 0, speedKmS: 0 },
     mode: 'free' as Mode,
     trip: null,
     rebound: null,
@@ -52,6 +57,15 @@ function newShip() {
     warning: null,
     cabinLights: false,
   }
+}
+
+const ROLL_AXIS = new Vector3(0, 0, 1)
+const lean = new Quaternion()
+
+/** When a trip is cut short, the ship itself keeps the lean, so the view doesn't snap. */
+export function keepLean({ orientation, live }: Pick<ShipState, 'orientation' | 'live'>): void {
+  orientation.multiply(lean.setFromAxisAngle(ROLL_AXIS, live.roll))
+  live.roll = 0
 }
 
 // The only place that knows where the ship is and what it's doing.
@@ -63,6 +77,7 @@ export const useShipStore = create<ShipState>((set, get) => ({
     if (ship.mode === 'rebound') return // safety first
     ship.velocityKmS.fill(0)
     ship.spin.set(0, 0, 0)
+    keepLean(ship)
     set({
       mode: 'autopilot',
       trip: planTrip(ship, destination, hazardsAlong(ship.positionKm, destination.arrivalKm)),
@@ -78,6 +93,7 @@ export const useShipStore = create<ShipState>((set, get) => ({
     const ship = get()
     if (ship.mode === 'rebound') return
     ship.live.warp = 0
+    keepLean(ship)
     set({ mode: 'free', trip: null, orbiting: null, arrived: null })
   },
   toggleCabinLights: () => set((ship) => ({ cabinLights: !ship.cabinLights })),

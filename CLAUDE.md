@@ -15,8 +15,8 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
 
 - `web/` — Vite + React + TypeScript app
   - `src/world/` — scale system and coordinates (`coords.ts`), star and body loading
-  - `src/scene/` — react-three-fiber components: `Layers` (draws stars, then the solar system), `Stars`, `Constellations`, `Sun`, `Planet`, `NearStar`, `LandingSite`, `Flight` (moves the ship, turns the camera), `PointerControls`, `Warp`
-  - `src/ship/` — `shipStore.ts` (Zustand), `stepShip.ts` (runs one frame), `input.ts`, `flight.ts`, `autopilot.ts` with `path.ts` and `timing.ts`, `safety.ts`, `pick.ts`
+  - `src/scene/` — react-three-fiber components: `Layers` (draws stars, then the solar system), `Stars`, `Constellations`, `Sun`, `Planet`, `NearStar`, `LandingSite`, `Flight` (moves the ship, turns the camera), `PointerControls`, `Warp`, `Halo` (air, northern lights, dust and star rays)
+  - `src/ship/` — `shipStore.ts` (Zustand), `stepShip.ts` (runs one frame), `input.ts`, `flight.ts`, `autopilot.ts` with `path.ts`, `timing.ts` and `styles.ts` (how each arrival looks), `safety.ts`, `pick.ts`
   - `src/cockpit/` — UI panels: `Destinations`, `StarMap`, `Controls`, `Speaker`, `Messages`, `Warning`
   - `src/mission/` — `missionClock.ts`, audio player, transcript sync
   - `src/api/` — generated types (`types.ts`, never edit by hand) and fetch helpers

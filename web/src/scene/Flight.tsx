@@ -23,6 +23,7 @@ export default function Flight() {
 
     const { orientation, live } = useShipStore.getState()
     view.quaternion.copy(orientation)
+    view.rotateZ(live.roll)
     if (live.shake > 0) {
       const time = clock.elapsedTime
       view.rotateX(Math.sin(time * 71) * SHAKE * live.shake)

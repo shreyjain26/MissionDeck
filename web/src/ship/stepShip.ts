@@ -5,7 +5,7 @@ import { stepFree, stepOrbit } from './flight'
 import { hazardsNear } from './hazards'
 import { pointer, wantsControl } from './input'
 import { type Hazard, keepOutside, nearestHazard, stepRebound, zoneOf } from './safety'
-import { type ShipState, useShipStore } from './shipStore'
+import { type ShipState, keepLean, useShipStore } from './shipStore'
 
 const LONGEST_STEP = 0.1 // seconds: after a pause, such as a hidden tab, don't leap ahead
 const SHAKE_FADE = 3 // per second
@@ -33,6 +33,7 @@ export function stepShip(seconds: number, radiansPerPixel: number, reducedMotion
     }
   } else if (mode === 'autopilot' && trip) {
     const arrived = stepTrip(ship, trip, delta)
+    if (reducedMotion) ship.live.roll = 0
     // The path was planned around everything, so this should never happen.
     const hit = keepOutside(ship.positionKm, hazardsNear(ship.positionKm))
     if (hit) startRebound(ship, hit)
@@ -66,6 +67,7 @@ function startRebound(ship: ShipState, hazard: Hazard): void {
   ship.velocityKmS.fill(0)
   ship.spin.set(0, 0, 0)
   ship.live.warp = 0
+  keepLean(ship)
   pointer.zoom = 0
   useShipStore.setState({
     mode: 'rebound',

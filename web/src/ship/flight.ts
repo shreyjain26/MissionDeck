@@ -6,11 +6,15 @@ import { axis, isHeld, pointer } from './input'
 import { orbitAround } from './orbit'
 import { type Hazard, limitMove, nearestHazard, zoneOf } from './safety'
 
-const SPEED = 0.7 // in "distances to the nearest surface" per second
-const BOOST = 5
-const FASTEST_KM_S = 20 * KM_PER_PARSEC
+// In "distances to the nearest surface" per second.
+const SPEED_NEAR = 1.5 // close to a planet, where there is something to look at
+const SPEED_FAR = 6 // in open space
+const FAR = 100 // this many radii away counts as open space
+const BOOST = 3
+const FASTEST_KM_S = 60 * KM_PER_PARSEC
+const LONGEST_MOVE = 0.5 // of the distance to the nearest surface, in one frame
 const SLOWDOWN_IN_WARNING_ZONE = 0.35
-const DAMPING = 2.5 // how quickly the ship reaches the wanted speed, and stops again
+const DAMPING = 5 // how quickly the ship reaches the wanted speed, and stops again
 const TURN_SPEED = { pitch: 0.9, yaw: 0.9, roll: 1.2 } // radians per second
 const TURN_DAMPING = 6
 const ZOOM_SPEED = 10 // how quickly scrolling takes effect
@@ -27,8 +31,15 @@ type Ship = {
  * The rule that makes a huge universe flyable: the top speed depends on how far away the
  * nearest surface is. Slow near the Moon, very fast between the stars.
  */
-export function maxSpeed(heightKm: number, boost: boolean, inWarningZone: boolean): number {
-  const speed = Math.max(1, heightKm) * SPEED * (boost ? BOOST : 1)
+export function maxSpeed(
+  heightKm: number,
+  radiusKm: number, // of that nearest body
+  boost: boolean,
+  inWarningZone: boolean,
+): number {
+  const openness = MathUtils.clamp(Math.log(heightKm / radiusKm) / Math.log(FAR), 0, 1)
+  const pace = MathUtils.lerp(SPEED_NEAR, SPEED_FAR, openness)
+  const speed = Math.max(1, heightKm) * pace * (boost ? BOOST : 1)
   return Math.min(FASTEST_KM_S, speed) * (inWarningZone ? SLOWDOWN_IN_WARNING_ZONE : 1)
 }
 
@@ -58,7 +69,12 @@ export function stepFree(
   const nearest = nearestHazard(positionKm, hazards)
   const height = distanceBetween(positionKm, nearest.centreKm) - nearest.radiusKm
   const slowed = zoneOf(positionKm, nearest) !== 'clear'
-  const top = maxSpeed(height, isHeld('boost'), slowed)
+  // On a slow computer each frame covers more time. Never move so far that the ship could
+  // skip past something.
+  const top = Math.min(
+    maxSpeed(height, nearest.radiusKm, isHeld('boost'), slowed),
+    (height * LONGEST_MOVE) / delta,
+  )
   const wanted = axis('forward', 'back') * top
   const zoomed = zoomStep(delta) * height * (slowed ? SLOWDOWN_IN_WARNING_ZONE : 1)
   facing.set(0, 0, -1).applyQuaternion(orientation)

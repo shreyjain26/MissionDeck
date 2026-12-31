@@ -1,7 +1,10 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { AdditiveBlending, type LineSegments, type ShaderMaterial } from 'three'
+import { AdditiveBlending, Color, type LineSegments, type ShaderMaterial } from 'three'
+import type { Trip } from '../ship/autopilot'
 import { useShipStore } from '../ship/shipStore'
+import { KM_PER_PARSEC } from '../world/coords'
+import { loadedStars, nearestStar } from '../world/stars'
 import { useReducedMotion } from './useReducedMotion'
 
 const STREAKS = 900
@@ -11,19 +14,24 @@ const SPEED = 90 // units per second at full warp
 const vertexShader = /* glsl */ `
   uniform float uWarp;
   uniform float uTravelled;
+  uniform float uTwist;
   attribute float isTail;
   varying float vBright;
 
   void main() {
     float z = mod(position.z + uTravelled, 100.0) - 100.0; // from far ahead to beside us
     vBright = uWarp * smoothstep(-100.0, -60.0, z) * (1.0 - isTail);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, z - isTail * 22.0 * uWarp, 1.0);
+    float place = z - isTail * 22.0 * uWarp;
+    float angle = uTwist * place * 0.02; // the further ahead, the further turned
+    mat2 turn = mat2(cos(angle), sin(angle), -sin(angle), cos(angle));
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(turn * position.xy, place, 1.0);
   }
 `
 const fragmentShader = /* glsl */ `
+  uniform vec3 uColor;
   varying float vBright;
   void main() {
-    gl_FragColor = vec4(vec3(0.75, 0.86, 1.0) * 1.4, vBright);
+    gl_FragColor = vec4(uColor * 1.6, vBright);
     #include <colorspace_fragment>
   }
 `
@@ -42,20 +50,44 @@ function makeStreaks() {
   return { positions, isTail }
 }
 
+/** Streaks on the way to a star take on that star's own colour. */
+function setStreakColor({ destination, style }: Trip, out: Color) {
+  const stars = loadedStars()
+  if (destination.kind !== 'star' || !stars) {
+    out.set(style.streaks)
+    return
+  }
+  const [x, y, z] = destination.lookAtKm
+  const star = nearestStar(stars, x / KM_PER_PARSEC, y / KM_PER_PARSEC, z / KM_PER_PARSEC)
+  out.fromArray(stars.colors, star * 3)
+}
+
 export default function Warp() {
   const streaks = useMemo(() => makeStreaks(), [])
-  const uniforms = useMemo(() => ({ uWarp: { value: 0 }, uTravelled: { value: 0 } }), [])
+  const uniforms = useMemo(
+    () => ({
+      uWarp: { value: 0 },
+      uTravelled: { value: 0 },
+      uTwist: { value: 0 },
+      uColor: { value: new Color() },
+    }),
+    [],
+  )
   const lines = useRef<LineSegments>(null)
   const reducedMotion = useReducedMotion()
 
   useFrame((_, delta) => {
     if (!lines.current) return
-    const { live, orientation } = useShipStore.getState()
+    const { live, orientation, trip } = useShipStore.getState()
     lines.current.visible = live.warp > 0 && !reducedMotion.matches
     if (!lines.current.visible) return
     lines.current.quaternion.copy(orientation)
-    const { uWarp, uTravelled } = (lines.current.material as ShaderMaterial).uniforms
+    const { uWarp, uTravelled, uTwist, uColor } = (lines.current.material as ShaderMaterial).uniforms
     uWarp.value = live.warp
+    if (trip) {
+      uTwist.value = trip.style.twist
+      setStreakColor(trip, uColor.value)
+    }
     uTravelled.value += delta * SPEED * live.warp
   })
 

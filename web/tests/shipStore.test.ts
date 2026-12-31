@@ -1,7 +1,8 @@
+import { Vector3 } from 'three'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { pointer, press, releaseAll } from '../src/ship/input'
 import { zoneOf } from '../src/ship/safety'
-import { useShipStore } from '../src/ship/shipStore'
+import { resetShip, useShipStore } from '../src/ship/shipStore'
 import { stepShip } from '../src/ship/stepShip'
 import { getBody } from '../src/world/bodies'
 import type { MutablePosition } from '../src/world/coords'
@@ -26,7 +27,7 @@ test.each(DESTINATIONS)('flies to $name, without a jump at the end', (destinatio
 
   const before: MutablePosition = [0, 0, 0]
   let lastStep = 0
-  run(9, () => {
+  run(12, () => {
     if (ship().mode !== 'autopilot') return true
     lastStep = distanceBetween(before, ship().positionKm)
     before.splice(0, 3, ...ship().positionKm)
@@ -116,10 +117,33 @@ test('a long pause does not make the ship leap', () => {
   const start = [...ship().positionKm] as MutablePosition
   press('test', 'back')
   stepShip(3_600, 0.001, false)
-  expect(distanceBetween(start, ship().positionKm)).toBeLessThan(2_000)
+  expect(distanceBetween(start, ship().positionKm)).toBeLessThan(10_000)
 })
 
 test('the cabin lights switch on and off', () => {
   ship().toggleCabinLights()
   expect(ship().cabinLights).toBe(true)
+})
+
+test.each(['takeControl', 'flyTo'] as const)('%s in the middle of a roll does not snap the view', (action) => {
+  resetShip()
+  ship().flyTo(getDestination('mars'))
+  run(12, () => Math.abs(ship().live.roll) > 2)
+  const up = () =>
+    new Vector3(0, 1, 0).applyAxisAngle(new Vector3(0, 0, 1), ship().live.roll).applyQuaternion(ship().orientation)
+  const before = up()
+  expect(ship().mode).toBe('autopilot')
+  if (action === 'flyTo') ship().flyTo(getDestination('earth'))
+  else ship().takeControl()
+  expect(ship().live.roll).toBe(0)
+  expect(up().angleTo(before)).toBeCloseTo(0)
+})
+
+test('visitors who want less motion get no lean', () => {
+  resetShip()
+  ship().flyTo(getDestination('mars'))
+  for (let i = 0; i < 400; i++) {
+    stepShip(1 / 60, 0.001, true)
+    expect(ship().live.roll).toBe(0)
+  }
 })

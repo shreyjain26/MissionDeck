@@ -40,4 +40,17 @@
   border-radius: 50%;
   background: white;
   box-shadow: 0 0 10px 2px var(--beacon);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 18px 7px var(--beacon);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon {
+    animation: none;
+  }
 }

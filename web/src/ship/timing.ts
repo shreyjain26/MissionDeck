@@ -21,7 +21,7 @@ export function planTiming(length: number, startScale: number, endScale: number)
   }
 }
 
-/** Trips take 2 to 7 seconds, however far they go. */
+/** 2 to 7 seconds, however far it is. Some destinations add a little: see styles.ts. */
 export function tripSeconds({ stretch }: Timing): number {
   return Math.min(7, 2 + stretch * 0.17)
 }
@@ -52,7 +52,7 @@ export function distanceAt(timing: Timing, time: number): Progress {
   return result
 }
 
-const WARP_FROM = 14 // short hops, such as from one landing site to the next, have no warp
+const WARP_FROM = 9 // short hops, such as from Earth to the Moon, have no warp
 
 /** 0 to 1: how strong the warp effect is. Only the fast middle of a long trip has any. */
 export function warpAt(timing: Timing, time: number): number {

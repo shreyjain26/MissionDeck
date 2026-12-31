@@ -2,9 +2,11 @@ import { Stats } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { getBody } from '../world/bodies'
+import { KM_PER_UNIT } from '../world/coords'
 import { SITES } from '../world/sites'
 import Constellations from './Constellations'
 import Flight from './Flight'
+import Halo from './Halo'
 import LandingSite from './LandingSite'
 import Layers from './Layers'
 import NearStar from './NearStar'
@@ -12,6 +14,9 @@ import Planet from './Planet'
 import PointerControls from './PointerControls'
 import Stars from './Stars'
 import Sun from './Sun'
+
+const earth = getBody('earth')
+const mars = getBody('mars')
 
 // Everything inside <Canvas> is a Three.js object, not an HTML element.
 // <Suspense> lets each part appear as soon as its own files have arrived.
@@ -33,7 +38,9 @@ export default function Scene() {
         <ambientLight intensity={0.12} /> {/* so night sides aren't completely black */}
         <Sun />
         <Suspense fallback={null}>
-          <Planet body={getBody('earth')} spins />
+          <Planet body={earth} spins>
+            <Halo kind="earth" radius={earth.radiusKm / KM_PER_UNIT} bodyKm={earth.positionKm} />
+          </Planet>
         </Suspense>
         <Suspense fallback={null}>
           {/* The Moon doesn't spin: it always shows Earth the same side. */}
@@ -44,7 +51,9 @@ export default function Scene() {
           </Planet>
         </Suspense>
         <Suspense fallback={null}>
-          <Planet body={getBody('mars')} spins />
+          <Planet body={mars} spins>
+            <Halo kind="mars" radius={mars.radiusKm / KM_PER_UNIT} bodyKm={mars.positionKm} />
+          </Planet>
         </Suspense>
         <Suspense fallback={null}>
           <NearStar />

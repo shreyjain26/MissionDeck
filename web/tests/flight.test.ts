@@ -27,11 +27,14 @@ beforeEach(() => {
 afterEach(releaseAll)
 
 test('the top speed grows with the distance, up to a limit', () => {
-  expect(maxSpeed(2_000, false, false)).toBeCloseTo(maxSpeed(1_000, false, false) * 2)
-  expect(maxSpeed(1_000, true, false)).toBeGreaterThan(maxSpeed(1_000, false, false) * 3)
-  expect(maxSpeed(1_000, false, true)).toBeLessThan(maxSpeed(1_000, false, false) / 2)
-  expect(maxSpeed(1e30, true, false)).toBeLessThan(100 * KM_PER_PARSEC)
-  expect(maxSpeed(0, false, false)).toBeGreaterThan(0) // never completely stuck
+  const speed = (height: number, boost = false, warning = false) =>
+    maxSpeed(height, 1_000, boost, warning)
+  expect(speed(1_000)).toBeCloseTo(speed(500) * 2) // near the ground: in step with the height
+  expect(speed(100_000)).toBeGreaterThan(speed(1_000) * 300) // in open space: even faster
+  expect(speed(1_000, true)).toBeGreaterThan(speed(1_000) * 2)
+  expect(speed(1_000, false, true)).toBeLessThan(speed(1_000) / 2)
+  expect(speed(1e30, true)).toBeLessThan(100 * KM_PER_PARSEC)
+  expect(speed(0)).toBeGreaterThan(0) // never completely stuck
 })
 
 test('W flies where the ship is facing, and letting go stops it', () => {
@@ -43,6 +46,25 @@ test('W flies where the ship is facing, and letting go stops it', () => {
   releaseAll()
   fly(4)
   expect(Math.hypot(...ship.velocityKmS)).toBeLessThan(5)
+})
+
+test('S gets from Earth to the stars in under 10 seconds, without boost', () => {
+  const earth: Hazard = { name: 'Earth', centreKm: [0, 0, 0], radiusKm: 6_371, isStar: false }
+  ship.positionKm = [0, 0, 23_000]
+  press('test', 'back')
+  fly(10, [earth])
+  expect(ship.positionKm[2]).toBeGreaterThan(KM_PER_PARSEC)
+})
+
+test('even at 10 frames per second, one frame never covers the whole way to a surface', () => {
+  press('a', 'forward')
+  press('b', 'boost')
+  for (let i = 0; i < 20; i++) {
+    const height = ship.positionKm[2] - 1_737
+    const before = ship.positionKm[2]
+    stepFree(ship, [moon], 0.1, 0.001)
+    expect(before - ship.positionKm[2]).toBeLessThan(height * 0.51)
+  }
 })
 
 test('flying takes the same time at any frame rate', () => {

@@ -26,13 +26,25 @@ Add an entry when a choice was not obvious, or when we did something differently
 It changes on every frame. Replacing it would redraw the panels every time and leave garbage to clean up, which causes stutter. So the scene reads it with `getState()`, and the status panel looks 5 times a second. Values that rarely change (mode, warning, destination) are normal store values that panels can subscribe to.
 
 **The speed limit depends on the nearest surface.**
-Top speed is 0.7 times the height above the nearest surface, per second; boost makes it 5 times faster. That gives about 11,000 km/s near Earth, and many times the speed of light between stars. Scrolling follows the same rule, so it works everywhere, with or without a selected planet.
+Close to a planet, top speed is 1.5 times the height above the surface, per second. It rises to 6 times in open space, and boost triples it. That gives about 40,000 km/s at the starting point above Earth. Holding S reaches the distance of the nearest stars in under 10 seconds. (The first version used 0.7 everywhere, which felt very slow.) One frame never covers more than half the distance to the nearest surface, so a slow computer can't skip past a planet. Scrolling follows the same rule, so it works everywhere, with or without a selected planet.
 
 **Trips are planned live, not stored as fixed curves.** *(Different from the plan.)*
 The plan had fixed waypoints and `CatmullRomCurve3`. But you can now set off from anywhere, so a fixed curve would rarely fit. `pipeline/routes.py` stores where each trip *ends*. `path.ts` works out the way there: a straight line, or, if a planet is in the way, a path like a string pulled tight around a ball. Its closest distance to a planet can be calculated exactly, so we can prove it is safe.
 
-**Every trip takes 2 to 7.5 seconds.**
+**Every trip takes 2 to 10 seconds.**
 The speed grows many times over until halfway, then shrinks the same way. So a 5,000,000,000,000,000 km trip still leaves and arrives gently. Near the end we measure the distance *still to go*, because it is a small number and so more precise.
+
+**Each body has its own arrival.** Asked for by Shrey. The settings are in `src/ship/styles.ts`.
+
+| | The trip | Around the body |
+| --- | --- | --- |
+| Earth | Wide, calm turn; blue streaks | Blue air; northern lights at night |
+| Moon | Low pass, then up again | Nothing: the Moon has no air |
+| Mars | Barrel roll through a red spiral | Dusty air and drifting storms |
+| Sun | Heavy curve; golden streaks | Flickering rays |
+| Other stars | Swing and spiral in the star's own colour | Rays in the star's own colour |
+
+These swoops bend the planned path, so the bent path is checked as well. If it would enter a warning zone, the ship flies the plain path instead.
 
 **Safety distances.**
 
@@ -50,7 +62,7 @@ A constellation is not a place: its stars are at very different distances. The e
 
 **One constellation at a time, and lines that vanish and reappear.** Asked for by Shrey. The rings around the stars stay, so the shape can still be followed while its lines are gone. Visitors who ask for less motion get steady lines.
 
-**Less motion.** With `prefers-reduced-motion` there are no streaks, no wider view, no shake, no drifting orbit and no vanishing lines. Trips still fly, and Skip ends them at once.
+**Less motion.** With `prefers-reduced-motion` there are no streaks, no wider view, no shake, no leaning, no moving air or rays, no drifting orbit and no vanishing lines. Trips still fly, and Skip ends them at once.
 
 ### How we know it is done
 
@@ -59,8 +71,8 @@ The plan says: fly freely with the keyboard, ride a smooth path with a warp effe
 - **Never too close:** 20,000 random moves and 1,000 random trips never enter a safety radius. All 132 routes between our destinations are checked too.
 - **Smooth arrival:** each destination is flown in a test that fails if the ship jumps at the end or triggers a warning on the way.
 - **The Sun:** a test flies at it at full thrust and sees free → warning → rebound → free.
-- **The tests notice mistakes:** 12 bugs were planted on purpose, and all 12 were caught.
-- **Looked at in a real browser:** warp, arrival, warning, rebound and single constellations.
+- **The tests notice mistakes:** 24 bugs were planted on purpose (12 of them in the speed and arrival styles), and all 24 were caught.
+- **Looked at in a real browser:** warp, warning, rebound, single constellations, and the arrivals at Earth, the Moon, Mars, the Sun and Betelgeuse.
 - **Speed:** about 700 frames per second at 1280 × 720 on Shrey's Mac (target: 60).
 
 ### Not checked yet
