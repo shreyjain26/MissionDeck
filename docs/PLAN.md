@@ -56,7 +56,7 @@ Each browser layer only reads from the one below it: the cockpit shows the ship�
 - [x] **0.2 Scaffold the web app.**
   - Uses: Vite + React + TypeScript template.
   - How: `pnpm create vite web --template react-ts`; add `three`, `@react-three/fiber`, `@react-three/drei`, `zustand`.
-- [ ] **0.3 Learn the five frontend ideas you’ll need** (about 4–6 hours).
+- [ ] **0.3 Learn the five frontend ideas you’ll need** (about 4–6 hours). *Postponed: to do later.*
   - Uses: the React “Quick Start” tutorial, the react-three-fiber “Your first scene” guide, Three.js Journey’s free intro chapters.
   - How: learn components and props, state and hooks (`useState`, `useEffect`), the render loop (`useFrame`), scene / camera / mesh / material, and global state (Zustand). Ask Claude Code to explain each one on your own code before moving on.
 - [x] **0.4 First scene.**

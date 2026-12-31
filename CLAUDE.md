@@ -20,7 +20,8 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
   - `src/cockpit/` — UI panels: `Destinations`, `StarMap`, `Controls`, `Speaker`, `Messages`, `Warning`
   - `src/mission/` — `missionClock.ts`, audio player, transcript sync
   - `src/api/` — generated types (`types.ts`, never edit by hand) and fetch helpers
-- `api/` — FastAPI app (`api/main.py`, `api/routers/`, `api/models.py`)
+  - `tests/` — all unit tests, one test file per source file (`src/scene/cubeStore.ts` → `tests/cubeStore.test.ts`)
+- `api/` — FastAPI app (`api/main.py`, `api/routers/`, `api/models.py`); tests in `api/tests/`, one file per module
 - `pipeline/` — Python scripts that build everything in `data/out/`
 - `data/raw/` (git-ignored downloads), `data/out/` (generated app data)
 - `docs/` — `PLAN.md`, `scale.md`, `DATA_SOURCES.md`, `perf.md`
