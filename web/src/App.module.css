@@ -14,3 +14,8 @@
   border-radius: 8px;
   background: var(--glass);
 }
+
+.error {
+  margin: 0;
+  padding: 24px;
+}

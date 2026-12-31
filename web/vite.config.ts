@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,5 +12,12 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
+  },
+  test: {
+    // jsdom is a pretend browser page, so components can be tested in Node.
+    environment: 'jsdom',
+    setupFiles: './src/test-setup.ts',
+    restoreMocks: true,
+    unstubGlobals: true,
   },
 })
