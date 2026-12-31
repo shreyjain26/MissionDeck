@@ -21,7 +21,7 @@ pnpm exec playwright install --only-shell chromium   # for pnpm shot
 uv run python -m pipeline.build
 ```
 
-This downloads the star catalogues (about 34 MB, first time only) and writes the app's data files to `data/out/`. Sources and licences are in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+This downloads the source files (about 110 MB, first time only) and writes the app's data files to `data/out/`. Sources and licences are in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 ## Run
 
