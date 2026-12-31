@@ -46,6 +46,7 @@ cd web && pnpm shot   # saves web/shots/latest.png
 When the checks pass on `main`, the web app deploys to Cloudflare Pages. That step is skipped until you set it up:
 
 1. In Cloudflare, create a Pages project named `missiondeck` (Direct Upload, production branch `main`).
+   If the project is connected to Git instead, turn off its automatic deployments for production and previews. Otherwise Cloudflare also publishes every push itself, without waiting for these checks.
 2. Create an API token with the "Cloudflare Pages: Edit" permission.
 3. In the GitHub repo, under Settings → Secrets and variables → Actions, add the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`.
 
