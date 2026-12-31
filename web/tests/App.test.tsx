@@ -20,7 +20,7 @@ test('shows the scene and the controls', async () => {
   render(<App />)
 
   expect(screen.getByText('3D scene')).toBeTruthy()
-  expect(screen.getByRole('option', { name: 'Earth' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Earth' })).toBeTruthy()
   expect(await screen.findByText('API: ok')).toBeTruthy()
 })
 
@@ -33,6 +33,6 @@ test('keeps the page up when the 3D view crashes', async () => {
   render(<App />)
 
   expect(screen.getByRole('alert').textContent).toContain("couldn't start")
-  expect(screen.getByRole('option', { name: 'Earth' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Earth' })).toBeTruthy()
   expect(await screen.findByText('API: ok')).toBeTruthy()
 })

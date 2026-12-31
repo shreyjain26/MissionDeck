@@ -1,0 +1,62 @@
+.find {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 0.4em;
+  padding: 0.3em 0.6em;
+  font-size: inherit;
+}
+
+.group {
+  padding: 0.28em 0;
+  font-size: 0.95em;
+  letter-spacing: 0.08em;
+  list-style-position: inside;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.group::marker {
+  color: var(--holo);
+  font-size: 0.8em;
+}
+
+.places {
+  display: grid;
+  gap: 1px;
+  margin: 0 0 0.3em 1em;
+  padding: 0;
+  list-style: none;
+}
+
+.places button {
+  width: 100%;
+  padding: 0.18em 0.8em;
+  border-color: transparent;
+  border-radius: 1em;
+  background: none;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+
+.places button:hover {
+  background: var(--control);
+}
+
+.places button[aria-current] {
+  border-color: var(--holo);
+  background: var(--chosen);
+  box-shadow:
+    0 0 8px rgb(94 242 230 / 45%),
+    inset 0 0 8px rgb(94 242 230 / 25%);
+}
+
+/* An iPhone zooms in when the text in a box is smaller than this. */
+@media (max-width: 799px) {
+  .find {
+    font-size: 16px;
+  }
+
+  .places button {
+    padding: 0.4em 0.8em;
+  }
+}

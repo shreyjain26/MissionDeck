@@ -1,17 +1,17 @@
 import { MathUtils, Quaternion, Vector3 } from 'three'
-import { KM_PER_PARSEC, type MutablePosition, type Position } from '../world/coords'
+import type { MutablePosition, Position } from '../world/coords'
 import { copyInto, distanceBetween } from '../world/vec'
 import { directionTo, faceDirection } from './facing'
 import { axis, isHeld, pointer } from './input'
 import { orbitAround } from './orbit'
 import { type Hazard, limitMove, nearestHazard, zoneOf } from './safety'
+import { MAX_SPEED_KM_S } from './timing'
 
 // In "distances to the nearest surface" per second.
 const SPEED_NEAR = 1.5 // close to a planet, where there is something to look at
 const SPEED_FAR = 6 // in open space
 const FAR = 100 // this many radii away counts as open space
 const BOOST = 3
-const FASTEST_KM_S = 60 * KM_PER_PARSEC
 const LONGEST_MOVE = 0.5 // of the distance to the nearest surface, in one frame
 const SLOWDOWN_IN_WARNING_ZONE = 0.35
 const DAMPING = 5 // how quickly the ship reaches the wanted speed, and stops again
@@ -29,7 +29,7 @@ type Ship = {
 
 /**
  * The rule that makes a huge universe flyable: the top speed depends on how far away the
- * nearest surface is. Slow near the Moon, very fast between the stars.
+ * nearest surface is. Slow near the Moon, faster in the open, but never above the ship's limit.
  */
 export function maxSpeed(
   heightKm: number,
@@ -40,7 +40,7 @@ export function maxSpeed(
   const openness = MathUtils.clamp(Math.log(heightKm / radiusKm) / Math.log(FAR), 0, 1)
   const pace = MathUtils.lerp(SPEED_NEAR, SPEED_FAR, openness)
   const speed = Math.max(1, heightKm) * pace * (boost ? BOOST : 1)
-  return Math.min(FASTEST_KM_S, speed) * (inWarningZone ? SLOWDOWN_IN_WARNING_ZONE : 1)
+  return Math.min(MAX_SPEED_KM_S, speed) * (inWarningZone ? SLOWDOWN_IN_WARNING_ZONE : 1)
 }
 
 const facing = new Vector3()
@@ -76,7 +76,7 @@ export function stepFree(
     (height * LONGEST_MOVE) / delta,
   )
   const wanted = axis('forward', 'back') * top
-  const zoomed = zoomStep(delta) * height * (slowed ? SLOWDOWN_IN_WARNING_ZONE : 1)
+  const zoomed = zoomStep(delta, height) * height * (slowed ? SLOWDOWN_IN_WARNING_ZONE : 1)
   facing.set(0, 0, -1).applyQuaternion(orientation)
 
   // After leaving a fast place, such as deep space, the old speed may be far too high.
@@ -111,7 +111,7 @@ export function stepOrbit(
   const east = -pointer.dragX * grip + (drifts ? ORBIT_SPEED * delta : 0)
   orbitAround(positionKm, centreKm, east, pointer.dragY * grip, next)
 
-  const zoomed = 1 - (zoomStep(delta) * height) / distance
+  const zoomed = 1 - (zoomStep(delta, height) * height) / distance
   for (let i = 0; i < 3; i++) next[i] = centreKm[i] + (next[i] - centreKm[i]) * zoomed
   const hit = limitMove(positionKm, next, hazards)
   copyInto(positionKm, next)
@@ -123,10 +123,11 @@ export function stepOrbit(
 }
 
 /** The share of the height to move forward this frame, from scrolling. Always below 1. */
-function zoomStep(delta: number): number {
+function zoomStep(delta: number, height: number): number {
   const now = pointer.zoom * (1 - Math.exp(-ZOOM_SPEED * delta))
   pointer.zoom -= now
-  return MathUtils.clamp(1 - Math.exp(-now), -1, 0.9)
+  const fastest = (MAX_SPEED_KM_S * delta) / Math.max(1, height)
+  return MathUtils.clamp(1 - Math.exp(-now), -Math.min(1, fastest), Math.min(0.9, fastest))
 }
 
 function turnBy(orientation: Quaternion, pitch: number, yaw: number, roll: number): void {

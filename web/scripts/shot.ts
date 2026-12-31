@@ -1,6 +1,6 @@
 // Saves a screenshot of the app to web/shots/.
 // Usage: pnpm shot [name] [place]   (default name: latest)
-// With a place from the menu, such as "Moon", it flies there first (and skips the trip).
+// With a place from the list of destinations, such as "Moon", it flies there first (and skips the trip).
 // Starts its own dev server, so `pnpm dev` doesn't need to be running.
 // The API is optional: without it, the page shows "API: offline".
 import { createServer } from 'vite'

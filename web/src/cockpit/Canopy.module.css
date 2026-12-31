@@ -1,0 +1,197 @@
+.canopy {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.paints {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.half {
+  position: absolute;
+  inset: 0 50% 0 0;
+}
+
+.half[data-mirrored='true'] {
+  transform: translateX(100%) scaleX(-1);
+}
+
+.pillar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25.6%;
+  height: 27%;
+  overflow: visible;
+}
+
+.desk {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100.2%; /* no gap between the halves */
+  height: 19%;
+  overflow: visible;
+}
+
+.half path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* In the dark the metal is only a shape against the stars. */
+.metal {
+  fill: #04070c;
+}
+
+.litMetal {
+  opacity: 0;
+}
+
+.seam {
+  fill: none;
+  stroke: rgb(150 180 210 / 14%);
+  stroke-width: 1.5;
+}
+
+.rim {
+  fill: none;
+  stroke: #b9a48c;
+  stroke-width: 2;
+  opacity: 0.55;
+}
+
+.coolRim {
+  fill: none;
+  stroke: #6d8fb0;
+  stroke-width: 1.2;
+  opacity: 0.45;
+}
+
+.warmGlow {
+  fill: none;
+  stroke: #ff9d4d;
+  stroke-width: 12;
+  filter: blur(7px);
+  opacity: 0.16;
+}
+
+/* Where the hologram panels are projected from. */
+.projector {
+  position: absolute;
+  bottom: 10.3%;
+  left: calc(2.6vw + clamp(124px, 10.75vw, 190px));
+  width: clamp(26px, 6%, 60px);
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #d8fffb;
+  box-shadow:
+    0 0 10px 3px var(--holo),
+    0 0 34px 8px rgb(60 210 220 / 60%);
+}
+
+/* A lamp under the frame, at the edge of the window. */
+.lampHead {
+  position: absolute;
+  top: 13.5%;
+  left: 3.1%;
+  width: 7px;
+  height: 11%;
+  border-radius: 6px;
+  background: #2a2520;
+  transform: rotate(31deg);
+}
+
+/* The light of the lamps in the air and on the glass: strong at the sides, gone in the middle. */
+.lamplight {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 60% at 0 14%, rgb(255 190 120 / 42%), transparent 72%),
+    radial-gradient(55% 60% at 100% 14%, rgb(255 190 120 / 42%), transparent 72%),
+    radial-gradient(75% 34% at 50% 100%, rgb(255 205 150 / 34%), transparent 78%),
+    /* the reflection of the cabin in the window */
+    linear-gradient(112deg, transparent 30%, rgb(255 235 210 / 7%) 36%, transparent 44%),
+    linear-gradient(112deg, transparent 47%, rgb(255 235 210 / 5%) 50%, transparent 53%);
+  opacity: 0;
+}
+
+.canopy :is(.litMetal, .lamplight, .warmGlow, .rim, .lampHead) {
+  transition: opacity 0.5s, background 0.5s, box-shadow 0.5s;
+}
+
+:root[data-theme='light'] {
+  .litMetal,
+  .lamplight,
+  .rim {
+    opacity: 1;
+  }
+
+  .rim {
+    stroke: #ffe6c4;
+  }
+
+  .seam {
+    stroke: rgb(20 16 12 / 55%);
+  }
+
+  .warmGlow {
+    opacity: 0.85;
+  }
+
+  .lampHead {
+    background: #fff4e0;
+    box-shadow:
+      0 0 14px 5px rgb(255 215 150 / 95%),
+      0 0 70px 24px rgb(255 175 90 / 60%);
+  }
+}
+
+/* Old lamps flicker before they stay on. Three soft steps, so nothing flashes quickly. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme='light'] :is(.litMetal, .lamplight) {
+    animation: start 0.9s ease-out;
+  }
+
+  @keyframes start {
+    0% {
+      opacity: 0;
+    }
+
+    25% {
+      opacity: 0.55;
+    }
+
+    45% {
+      opacity: 0.25;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+}
+
+@media (max-width: 799px) {
+  .pillar {
+    height: 13%;
+  }
+
+  .desk {
+    height: 160px;
+  }
+
+  .lampHead {
+    top: 7%;
+    height: 5%;
+  }
+
+  .projector {
+    display: none;
+  }
+}

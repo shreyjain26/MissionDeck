@@ -10,7 +10,7 @@ test('distances switch from km to light years', () => {
 test('speeds switch from km/s to times the speed of light', () => {
   expect(formatSpeed(0)).toBe('Not moving')
   expect(formatSpeed(7_890)).toBe('7,890 km/s')
-  expect(formatSpeed(6e11)).toBe('2 million × the speed of light')
+  expect(formatSpeed(6e11)).toBe('2 million × light speed')
 })
 
 test('mission time counts hours past 100, and fills up minutes and seconds', () => {

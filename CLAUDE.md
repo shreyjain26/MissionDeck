@@ -14,10 +14,10 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
 ## Layout
 
 - `web/` — Vite + React + TypeScript app
-  - `src/world/` — scale system and coordinates (`coords.ts`), star and body loading, `systems.ts` (planets of other stars), `labels.ts` (which names to show)
-  - `src/scene/` — react-three-fiber components: `Layers` (draws stars, then the solar system), `Stars`, `Constellations`, `Sun`, `SolarSystem`, `Planet`, `Rings`, `SodiumTail`, `Exoplanets`, `WhenNear` (loads big maps only when needed), `WorldLabels`, `NearStar`, `LandingSite`, `Flight` (moves the ship, turns the camera), `PointerControls`, `Warp`, `Halo` (air, northern lights, dust and star rays)
-  - `src/ship/` — `shipStore.ts` (Zustand), `stepShip.ts` (runs one frame), `input.ts`, `flight.ts`, `autopilot.ts` with `path.ts`, `timing.ts` and `styles.ts` (how each arrival looks), `safety.ts`, `pick.ts`
-  - `src/cockpit/` — UI panels: `DestinationMenu` and `MissionPanel` (search and transcript) exist; planned: `Destinations`, `StarMap`, `Controls`, `Speaker`, `Messages`, `Warning`
+  - `src/world/` — scale system and coordinates (`coords.ts`), star and body loading, `systems.ts` (planets of other stars), `labels.ts` (which names to show), `skyMap.ts` (the star map, a tilted disc)
+  - `src/scene/` — react-three-fiber components: `Layers` (draws stars, then the solar system), `Stars`, `Constellations`, `Sun`, `SolarSystem`, `Planet`, `Rings`, `SodiumTail`, `Exoplanets`, `WhenNear` (loads big maps only when needed), `WorldLabels`, `NearStar`, `LandingSite`, `Flight` (moves the ship, turns the camera), `PointerControls`, `Warp` (streaks), `Wormhole`, `view.ts` (field of view, and how far the picture is shifted up), `Halo` (air, northern lights, dust and star rays)
+  - `src/ship/` — `shipStore.ts` (Zustand), `stepShip.ts` (runs one frame), `input.ts`, `flight.ts`, `autopilot.ts` with `path.ts`, `timing.ts` (top speed, turns, wormholes) and `styles.ts` (how each arrival looks), `manoeuvres.ts`, `safety.ts`, `pick.ts`
+  - `src/cockpit/` — the UI: `Cockpit` (the layout), `Canopy` (window frame, desk, lamps), `Panel`, `Navigation` (`Destinations`, `StarMap`), `Comms` (`Archive`, `TranscriptSearch`, `Transcript`), `Dashboard` (`Readouts`, `Controls`, manoeuvres, lights), `HeadingTape`, `TargetFrame`, `FlightStatus`, `Warning`; `cabinLights.ts` (theme), `panelStore.ts` (which panels are open)
   - `src/mission/` — `missionClock.ts`, audio player, transcript sync
   - `src/api/` — generated types (`types.ts`, never edit by hand) and fetch helpers
   - `tests/` — all unit tests, one test file per source file (`src/scene/cubeStore.ts` → `tests/cubeStore.test.ts`)

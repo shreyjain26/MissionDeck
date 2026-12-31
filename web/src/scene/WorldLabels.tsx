@@ -38,7 +38,7 @@ export default function WorldLabels({ system }: { system: StarSystem | null }) {
       // Off the screen, a label must be hidden too, or the Tab key could still land on it.
       onScreen.copy(place.position).project(camera)
       const inView = Math.abs(onScreen.x) < 1 && Math.abs(onScreen.y) < 1 && onScreen.z < 1
-      button.hidden = !shown.current[i] || !inView || live.warp > HIDE_FROM_WARP
+      button.hidden = !shown.current[i] || !inView || live.warp > HIDE_FROM_WARP || live.wormhole > 0
     }
   })
 

@@ -1,31 +1,5 @@
-.app {
-  position: relative;
-  height: 100%;
-}
-
-.bar {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  max-width: calc(100vw - 230px); /* leaves room for the flight pad */
-  box-sizing: border-box;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--glass);
-}
-
 .error {
   margin: 0;
-  padding: 24px;
-}
-
-/* On a phone, long names in a menu must not push it over the flight pad. */
-.bar label,
-.bar select {
-  max-width: 100%;
+  padding: 90px 24px 24px; /* below the flight status */
+  color: var(--on-space);
 }

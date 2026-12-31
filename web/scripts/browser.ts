@@ -19,15 +19,18 @@ export async function openPage(url: string, options: { calm?: boolean } = {}) {
   return { browser, page, errors }
 }
 
-/** Picks a place in the menu, then skips to the arrival. */
+/** Picks a place in the list of destinations, then skips to the arrival. */
 export async function flyTo(page: Page, name: string) {
-  await page.getByLabel('Fly to').selectOption({ label: name })
+  const panel = page.getByRole('region', { name: 'Destinations', exact: true })
+  await panel.getByRole('searchbox').fill(name)
+  await panel.getByRole('button', { name, exact: true }).first().click()
+  await panel.getByRole('searchbox').fill('')
   await skipTrip(page)
 }
 
 /** Chooses one constellation, and skips the turn towards it. */
 export async function showConstellation(page: Page, name: string) {
-  await page.getByLabel('Constellation').selectOption(name)
+  await page.getByRole('combobox', { name: 'Constellation' }).selectOption(name)
   await skipTrip(page)
 }
 

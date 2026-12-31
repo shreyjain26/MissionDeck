@@ -5,6 +5,7 @@ import { type Destination, getDestination } from '../world/destinations'
 import { type Trip, planTrip } from './autopilot'
 import { directionTo, faceDirection } from './facing'
 import { hazardsAlong } from './hazards'
+import { type Manoeuvre, manoeuvreTo } from './manoeuvres'
 import type { Rebound } from './safety'
 
 export type Mode = 'free' | 'autopilot' | 'rebound'
@@ -18,6 +19,7 @@ export type ShipState = {
   spin: Vector3 // how fast it is turning: pitch, yaw, roll, in radians per second
   live: {
     warp: number // 0 to 1
+    wormhole: number // 0 outside, up to 1 going in, 1 inside, up to 2 coming out
     shake: number // 0 to 1
     roll: number // radians the view leans during a trip
     speedKmS: number
@@ -28,11 +30,13 @@ export type ShipState = {
   trip: Trip | null // only in autopilot mode
   rebound: Rebound | null // only in rebound mode
   orbiting: Destination | null // the body the ship is circling
+  manoeuvre: Manoeuvre // what it does at that body
   arrived: Destination | null // set on arrival; Phase 6 starts the mission audio from this
   warning: string | null // what the ship is too close to
   cabinLights: boolean
 
   flyTo: (destination: Destination) => void
+  doManoeuvre: (how: Manoeuvre) => void // only while circling a body
   skipTrip: () => void
   takeControl: () => void // stops a trip, or stops circling a body
   toggleCabinLights: () => void
@@ -48,11 +52,12 @@ function newShip() {
     velocityKmS: [0, 0, 0] as MutablePosition,
     orientation,
     spin: new Vector3(),
-    live: { warp: 0, shake: 0, roll: 0, speedKmS: 0 },
+    live: { warp: 0, wormhole: 0, shake: 0, roll: 0, speedKmS: 0 },
     mode: 'free' as Mode,
     trip: null,
     rebound: null,
     orbiting: earth,
+    manoeuvre: 'orbit' as Manoeuvre,
     arrived: earth,
     warning: null,
     cabinLights: false,
@@ -80,10 +85,23 @@ export const useShipStore = create<ShipState>((set, get) => ({
     keepLean(ship)
     set({
       mode: 'autopilot',
-      trip: planTrip(ship, destination, hazardsAlong(ship.positionKm, destination.arrivalKm)),
+      trip: planTrip(
+        ship,
+        destination,
+        hazardsAlong(ship.positionKm, destination.arrivalKm),
+        ship.orbiting?.id === destination.id, // already here: no need to show off
+      ),
       orbiting: null,
+      manoeuvre: 'orbit',
       arrived: null,
     })
+  },
+  doManoeuvre: (how) => {
+    const { orbiting, mode, positionKm, flyTo } = get()
+    if (!orbiting || mode !== 'free') return
+    // A rendezvous stays exactly here: stepShip.ts stops the slow drift around the body.
+    if (how !== 'rendezvous') flyTo(manoeuvreTo(orbiting, how, positionKm))
+    set({ manoeuvre: how })
   },
   skipTrip: () => {
     const { trip } = get()
@@ -93,6 +111,7 @@ export const useShipStore = create<ShipState>((set, get) => ({
     const ship = get()
     if (ship.mode === 'rebound') return
     ship.live.warp = 0
+    ship.live.wormhole = 0
     keepLean(ship)
     set({ mode: 'free', trip: null, orbiting: null, arrived: null })
   },

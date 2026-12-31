@@ -1,10 +1,8 @@
 import type { ChangeEvent } from 'react'
 import { useDisplayStore } from '../scene/displayStore'
-import { hazardsNear } from '../ship/hazards'
-import { useShipStore } from '../ship/shipStore'
 import { CONSTELLATIONS } from '../world/constellations'
-import { loadStars } from '../world/stars'
-import { constellationDestination } from '../world/targets'
+import { faceConstellation } from './faceConstellation'
+import styles from './StarMap.module.css'
 
 const BY_NAME = [...CONSTELLATIONS].sort((a, b) => a.name.localeCompare(b.name))
 
@@ -12,21 +10,16 @@ const BY_NAME = [...CONSTELLATIONS].sort((a, b) => a.name.localeCompare(b.name))
 export default function ConstellationPicker() {
   const shown = useDisplayStore((state) => state.constellations)
 
-  const choose = async (event: ChangeEvent<HTMLSelectElement>) => {
+  const choose = (event: ChangeEvent<HTMLSelectElement>) => {
     const choice = event.target.value
     event.target.blur() // give the keyboard back to the ship
-    useDisplayStore.setState({ constellations: choice })
-
-    const constellation = CONSTELLATIONS.find(({ id }) => id === choice)
-    if (!constellation) return
-    const stars = await loadStars()
-    const { positionKm, flyTo } = useShipStore.getState()
-    flyTo(constellationDestination(constellation, stars, positionKm, hazardsNear(positionKm)))
+    if (choice === 'all' || choice === 'none') useDisplayStore.setState({ constellations: choice })
+    else void faceConstellation(choice)
   }
 
   return (
     <label>
-      Constellation{' '}
+      <span className={styles.label}>Constellation</span>
       <select value={shown} onChange={choose}>
         <option value="all">All</option>
         <option value="none">None</option>

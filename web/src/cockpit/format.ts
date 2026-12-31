@@ -19,7 +19,7 @@ export function formatSpeed(kmPerSecond: number): string {
   if (kmPerSecond < 0.5) return 'Not moving'
   return kmPerSecond < LIGHT_SPEED_KM_S
     ? `${short(kmPerSecond)} km/s`
-    : `${short(kmPerSecond / LIGHT_SPEED_KM_S)} × the speed of light`
+    : `${short(kmPerSecond / LIGHT_SPEED_KM_S)} × light speed`
 }
 
 /** Hours, minutes and seconds since launch, the way Mission Control wrote it: 102:45:59. */
