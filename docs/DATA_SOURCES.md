@@ -20,3 +20,65 @@ Every data, texture and audio source used by MissionDeck, with its licence and r
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Credit:** "Constellation lines: Marc van der Sluys, hemel.waarnemen.com, CC BY 4.0, modified"
 - **What we changed:** swapped Yale Bright Star IDs for our own star indices, removed repeated lines, and used the ID of the other half for seven double stars that HYG lists under one ID.
+
+## Planet and Moon positions: JPL DE421
+
+- **Used for:** where the Sun, Earth, Moon and Mars were (`bodies.json`)
+- **Source:** [ssd.jpl.nasa.gov](https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de421.bsp), NASA Jet Propulsion Laboratory
+- **Licence:** US government work, free to use
+- **Credit:** "Planet positions: NASA/JPL DE421"
+- **Also used:** pole and rotation formulas from the IAU Working Group on Cartographic Coordinates and Rotational Elements, 2009 report
+
+## Apollo landing sites
+
+- **Used for:** latitude and longitude of each lunar module (`sites.json`). The descriptions are our own.
+- **Source:** [NASA Space Science Data Coordinated Archive](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html), from Wagner et al., *Icarus* 283 (2017). We use this instead of the Apollo Lunar Surface Journal because it is measured from Lunar Reconnaissance Orbiter photos, on the same DE421 grid as our Moon.
+- **Licence:** US government work, free to use
+- **Credit:** "Landing sites: NASA NSSDCA, from Wagner et al. (2017)"
+
+## Earth map: Blue Marble Next Generation, July 2004
+
+- **Used for:** `textures/earth_2k.jpg` and `textures/earth_4k.jpg`
+- **Source:** NASA Earth Observatory, `world.topo.bathy.200407.3x5400x2700.jpg`
+- **Licence:** NASA media, generally not copyrighted ([guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/))
+- **Credit:** "Earth: NASA Earth Observatory, Blue Marble Next Generation"
+- **What we changed:** resized
+
+## Moon map: CGI Moon Kit
+
+- **Used for:** `textures/moon_2k.jpg` and `textures/moon_4k.jpg`
+- **Source:** [NASA Scientific Visualization Studio](https://svs.gsfc.nasa.gov/4720), `lroc_color_poles_4k.tif`
+- **Licence:** NASA media, generally not copyrighted
+- **Credit:** "Moon: NASA's Scientific Visualization Studio (Ernie Wright), LRO"
+- **What we changed:** resized
+
+## Mars map: Solar System Scope
+
+- **Used for:** `textures/mars_2k.jpg` and `textures/mars_4k.jpg`
+- **Source:** [solarsystemscope.com/textures](https://www.solarsystemscope.com/textures/), 8K Mars
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Credit:** "Mars: Solar System Scope, CC BY 4.0, resized"
+- **What we changed:** resized
+
+## Apollo 11 landing audio
+
+- **Used for:** `missions/apollo11-landing.opus`, mission time 102:27:50 to 102:47:40
+- **Source:** two recordings of NASA's Public Affairs loop, hosted by the [Apollo Lunar Surface Journal](https://apollojournals.org/alsj/a11/a11.landing.html) and credited there to John Stoll of NASA Johnson Space Center
+- **Licence:** NASA audio, generally not copyrighted. The Journal's own corrected transcript and commentary **are** copyrighted (Eric M. Jones), so we don't use them.
+- **Credit:** "Audio: NASA, courtesy of John Stoll and the Apollo Lunar Surface Journal"
+- **What we changed:** joined the two recordings, converted them to mono Opus, and slowed the second by 0.3% because the tape runs fast. There is a one-second silence at 102:31:13, between the recordings.
+
+## Apollo 11 landing transcript
+
+- **Used for:** `pipeline/missions/apollo11-landing.csv` and `missions/apollo11-landing.json`
+- **Source:** NASA's typed 1969 transcripts, from [NASA's transcript collection](https://www.nasa.gov/history/mission-transcripts-mercury-gemini-and-apollo/): the Technical Air-to-Ground Voice Transcription (pages 308 to 318) for the crew and CapCom, and the Mission Commentary (tapes 304 to 307) for the announcer
+- **Licence:** US government work, free to use
+- **Credit:** "Transcript: NASA"
+- **What we changed:**
+  - Read the words from the page scans, because the PDF's own text is full of errors. Left out lines that are only "...", and changed capitals and punctuation for easier reading.
+  - Corrected a few lines using the commentary transcript and speech recognition of the recording. Each one is explained in the CSV's `note` column.
+  - Timed the announcer's lines from the recording, because his transcript has no times.
+
+## Not used: Apollo in Real Time
+
+We don't use any files from [Apollo in Real Time](https://apolloinrealtime.org/11/). Its maintainers haven't been asked. Ask them, and record the answer here, before using their audio or transcripts.

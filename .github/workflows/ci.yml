@@ -89,7 +89,13 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      # Downloads the star catalogues, so the tests can check the real output.
+      # Keep the 110 MB of source files between runs. They only change when
+      # download.py does.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/raw
+          key: raw-data-${{ hashFiles('pipeline/download.py') }}
+      # Builds the real data, so the tests can check it.
       - run: uv run python -m pipeline.build
       - run: uv run pytest -q
 

@@ -82,22 +82,22 @@ Python is the right tool here: it has the best astronomy libraries, and all the 
 - [x] **1.2 Constellations.**
   - Uses: the constellation-lines dataset keyed by Yale Bright Star IDs.
   - How: map each line to star indices in `stars.bin`; write `constellations.json` (name, lines, centre direction). Check that Orion and the Big Dipper look right.
-- [ ] **1.3 Solar system positions.**
+- [x] **1.3 Solar system positions.**
   - Uses: `skyfield` with JPL’s DE421 ephemeris; `astropy` for units and frames.
   - How: compute Sun, Earth, Moon and Mars positions (km) at one chosen moment, the Apollo 11 landing date, so the sky looks as it did then. Include radii and axial tilts. Write `bodies.json`.
-- [ ] **1.4 Landing sites.**
+- [x] **1.4 Landing sites.**
   - Uses: NASA’s Apollo Lunar Surface Journal for latitude and longitude.
   - How: `sites.json` with each site’s lunar lat/long, mission, date and a one-line description. Converted to 3D in the app.
-- [ ] **1.5 Textures.**
+- [x] **1.5 Textures.**
   - Uses: NASA’s public-domain Moon and Earth maps (e.g. the CGI Moon Kit); a CC BY texture set for Mars (check licence).
   - How: resize to 2K and 4K versions; convert to compressed formats in Phase 7.
-- [ ] **1.6 Mission transcript and audio.**
+- [x] **1.6 Mission transcript and audio.**
   - Uses: Apollo in Real Time’s downloadable transcripts; NASA’s mission audio; NASA’s scanned transcripts to cross-check.
   - How: email the Apollo in Real Time maintainers before re-hosting their processed files. Cut about 20 minutes around the Apollo 11 landing; output `missions/apollo11-landing.json` (time in seconds, speaker, text) and an Opus audio file.
-- [ ] **1.7 Clean the transcript.**
+- [x] **1.7 Clean the transcript.**
   - Uses: Claude API (optional) + your own review.
   - How: the machine-made transcripts contain errors. Fix speaker labels and obvious mistakes for your 20-minute segment only, compared against NASA’s official transcript.
-- [ ] **1.8 Tests and licences.**
+- [x] **1.8 Tests and licences.**
   - Uses: `pytest`; `docs/DATA_SOURCES.md`.
   - How: test known values (Sirius is the brightest star; the Moon is about 384,000 km from Earth). List every source with its licence and required credit.
 

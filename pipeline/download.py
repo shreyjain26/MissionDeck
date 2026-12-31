@@ -1,9 +1,12 @@
-"""Downloads the raw catalogues into data/raw/, once."""
+"""Downloads the raw source files into data/raw/, once."""
 
 import hashlib
+import ssl
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
+
+import certifi
 
 
 @dataclass(frozen=True)
@@ -13,7 +16,7 @@ class Source:
     sha256: str
 
 
-# Each URL points at one exact commit, so the same data arrives every time.
+# The checksum makes sure the same data arrives every time.
 # Licences and credits are in docs/DATA_SOURCES.md.
 HYG = Source(
     filename="hygdata_v41.csv",
@@ -32,6 +35,43 @@ CONSTELLATION_LINES = Source(
     sha256="4a723a979c2fe9ea2984a7515b4caab85ff2160adebfe25ac9694e2a928a301d",
 )
 
+EPHEMERIS = Source(
+    filename="de421.bsp",
+    url="https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de421.bsp",
+    sha256="a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc",
+)
+EARTH_MAP = Source(
+    filename="earth.jpg",
+    url=(
+        "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/"
+        "bmng-topography-bathymetry/july/world.topo.bathy.200407.3x5400x2700.jpg"
+    ),
+    sha256="4f4240673a3a1b173d61b92ca4b07bac5fd17059ea5f725ba6da5a9c5386b7ba",
+)
+MOON_MAP = Source(
+    filename="moon.tif",
+    url=(
+        "https://assets.science.nasa.gov/content/dam/science/cds/svs/"
+        "a000000/a004700/a004720/lroc_color_poles_4k.tif"
+    ),
+    sha256="918649a7f8ed2f1329b2cd95bb0d25483befdcb60ae1a66db681a637cc21344f",
+)
+MARS_MAP = Source(
+    filename="mars.jpg",
+    url="https://www.solarsystemscope.com/textures/download/8k_mars.jpg",
+    sha256="4cc52149924abc6ae507d63032f994e1d42a55cb82c09e002d1a567ff66c23ee",
+)
+APOLLO_11_AUDIO_1 = Source(
+    filename="a11a1021133-3114.mp3",
+    url="https://apollojournals.org/alsj/a11/a11a1021133-3114.mp3",
+    sha256="cb2accc8fb90303435f0681510b2c1e49b4aab65187954e0b2858997433a13bd",
+)
+APOLLO_11_AUDIO_2 = Source(
+    filename="a11a1023114-4746.mp3",
+    url="https://apollojournals.org/alsj/a11/a11a1023114-4746.mp3",
+    sha256="f08a8f45ffe6effcde4954924de5414a63111e1fa33322646dccfbcc8f17ac83",
+)
+
 
 def fetch(source: Source, raw_dir: Path) -> Path:
     """Return the path of the source file, downloading it if needed."""
@@ -40,7 +80,9 @@ def fetch(source: Source, raw_dir: Path) -> Path:
         return path
 
     print(f"Downloading {source.filename}")
-    with urllib.request.urlopen(source.url, timeout=60) as response:
+    # certifi's certificate list is needed for NASA JPL's server.
+    context = ssl.create_default_context(cafile=certifi.where())
+    with urllib.request.urlopen(source.url, timeout=60, context=context) as response:
         content = response.read()
     if _sha256(content) != source.sha256:
         raise ValueError(f"{source.filename} is not the file we expected")

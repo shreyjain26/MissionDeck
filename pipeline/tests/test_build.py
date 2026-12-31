@@ -1,6 +1,6 @@
 """Checks the real output files against facts about the sky.
 
-The first run downloads the catalogues (about 34 MB) into data/raw/.
+The first run downloads the sources (about 110 MB) into data/raw/.
 """
 
 import json
@@ -9,7 +9,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from PIL import Image
 
+from pipeline.audio import SAMPLE_RATE, read_audio
 from pipeline.build import build
 
 
@@ -37,11 +39,51 @@ class Sky:
         return float(np.degrees(np.arccos(cosine)))
 
 
+class Globe:
+    """One body from bodies.json, with its map's latitude and longitude."""
+
+    def __init__(self, body: dict) -> None:
+        self.position = np.array(body["position_km"])
+        self.north = np.array(body["pole"])
+        self.prime = np.array(body["prime_meridian"])
+        self.east = np.cross(self.north, self.prime)
+
+    def up(self, lat: float, lon: float) -> np.ndarray:
+        """The direction straight up from a place on the surface."""
+        lat, lon = np.radians([lat, lon])
+        equator = np.cos(lon) * self.prime + np.sin(lon) * self.east
+        return np.cos(lat) * equator + np.sin(lat) * self.north
+
+    def height_of(self, target: np.ndarray, lat: float, lon: float) -> float:
+        """How many degrees above the horizon the target is, seen from a place."""
+        direction = target - self.position
+        sine = direction @ self.up(lat, lon) / np.linalg.norm(direction)
+        return float(np.degrees(np.arcsin(sine)))
+
+
 @pytest.fixture(scope="module")
-def sky(tmp_path_factory: pytest.TempPathFactory) -> Sky:
+def folder(tmp_path_factory: pytest.TempPathFactory) -> Path:
     folder = tmp_path_factory.mktemp("out")
     build(out_dir=folder)
+    return folder
+
+
+@pytest.fixture(scope="module")
+def sky(folder: Path) -> Sky:
     return Sky(folder)
+
+
+@pytest.fixture(scope="module")
+def globes(folder: Path) -> dict[str, Globe]:
+    data = json.loads((folder / "bodies.json").read_text(encoding="utf-8"))
+    return {body["id"]: Globe(body) for body in data["bodies"]}
+
+
+@pytest.fixture(scope="module")
+def tranquility(folder: Path) -> tuple[float, float]:
+    sites = json.loads((folder / "sites.json").read_text(encoding="utf-8"))
+    [site] = [site for site in sites if site["id"] == "apollo11"]
+    return site["lat"], site["lon"]
 
 
 def test_star_count(sky: Sky) -> None:
@@ -86,3 +128,68 @@ def test_orion_and_big_dipper_are_drawn(sky: Sky) -> None:
     dipper = ["Alkaid", "Mizar", "Alioth", "Megrez", "Phecda", "Merak", "Dubhe"]
     for a, b in pairwise(dipper):
         assert has_line("UMa", a, b), f"{a} to {b}"
+
+
+def test_positions_start_at_the_sun(globes: dict[str, Globe]) -> None:
+    # The stars are measured from the Sun too, so both fit together.
+    assert globes["sun"].position.tolist() == [0, 0, 0]
+
+
+def test_distances_between_bodies(globes: dict[str, Globe]) -> None:
+    def distance(a: str, b: str) -> float:
+        return float(np.linalg.norm(globes[a].position - globes[b].position))
+
+    # The Moon averages 384,000 km away, and ranges from 356,000 to 407,000.
+    assert distance("earth", "moon") == pytest.approx(389_500, abs=1_000)
+    # Earth is at its furthest from the Sun in early July.
+    assert distance("earth", "sun") == pytest.approx(152.0e6, abs=0.2e6)
+    assert 206e6 < distance("mars", "sun") < 250e6
+
+
+def test_the_sky_over_the_landing_site(
+    globes: dict[str, Globe], tranquility: tuple[float, float]
+) -> None:
+    sun, earth, moon = globes["sun"], globes["earth"], globes["moon"]
+
+    # Apollo 11 landed just after local sunrise, with the Sun 10.8 degrees up.
+    assert moon.height_of(sun.position, *tranquility) == pytest.approx(10.8, abs=0.3)
+    # Earth hung high overhead: the Moon always shows us the same side.
+    assert moon.height_of(earth.position, *tranquility) > 55
+
+
+def test_it_was_afternoon_in_houston(globes: dict[str, Globe]) -> None:
+    houston = (29.76, -95.37)
+    later = (29.76, -110.0)  # further west, so nearer to noon
+    earth, sun = globes["earth"], globes["sun"].position
+
+    assert 45 < earth.height_of(sun, *houston) < earth.height_of(sun, *later)
+
+
+def test_maps_line_up_with_latitude_and_longitude(
+    folder: Path, tranquility: tuple[float, float]
+) -> None:
+    def colour(body: str, lat: float, lon: float) -> tuple[int, int, int]:
+        with Image.open(folder / "textures" / f"{body}_2k.jpg") as image:
+            x = (lon + 180) / 360 * image.width
+            y = (90 - lat) / 180 * image.height
+            return image.getpixel((int(x), int(y)))
+
+    red, _, blue = colour("earth", 23, 10)  # the Sahara
+    assert red > blue + 40
+    red, _, blue = colour("earth", 0, -150)  # the Pacific
+    assert blue > red
+    # The landing was on a dark plain; the far side is brighter highland.
+    assert sum(colour("moon", *tranquility)) + 100 < sum(colour("moon", 10, -160))
+    # Syrtis Major is a dark patch on Mars; Arabia, to its west, is bright.
+    assert sum(colour("mars", 10, 70)) + 100 < sum(colour("mars", 20, 30))
+
+
+def test_audio_matches_the_mission(folder: Path) -> None:
+    text = (folder / "missions" / "apollo11-landing.json").read_text(encoding="utf-8")
+    mission = json.loads(text)
+    samples = read_audio(folder / "missions" / mission["audio"])
+
+    assert len(samples) / SAMPLE_RATE == pytest.approx(mission["duration"], abs=0.1)
+    # There is sound in every minute, so neither recording is missing.
+    minutes = samples[: 19 * 60 * SAMPLE_RATE].reshape(19, -1)
+    assert (np.abs(minutes.astype(float)).mean(axis=1) > 50).all()

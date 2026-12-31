@@ -22,7 +22,7 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
   - `src/api/` — generated types (`types.ts`, never edit by hand) and fetch helpers
   - `tests/` — all unit tests, one test file per source file (`src/scene/cubeStore.ts` → `tests/cubeStore.test.ts`)
 - `api/` — FastAPI app (`api/main.py`, `api/routers/`, `api/models.py`); tests in `api/tests/`, one file per module
-- `pipeline/` — Python scripts that build everything in `data/out/`; tests in `pipeline/tests/`, one file per module
+- `pipeline/` — Python scripts that build everything in `data/out/`; tests in `pipeline/tests/`, one file per module. Transcripts are corrected by hand in `pipeline/missions/*.csv`
 - `data/raw/` (git-ignored downloads), `data/out/` (generated app data)
 - `docs/` — `PLAN.md`, `scale.md`, `DATA_SOURCES.md`, `perf.md`
 
