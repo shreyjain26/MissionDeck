@@ -15,6 +15,14 @@ pnpm install
 pnpm exec playwright install --only-shell chromium   # for pnpm shot
 ```
 
+## Build the data
+
+```sh
+uv run python -m pipeline.build
+```
+
+This downloads the star catalogues (about 34 MB, first time only) and writes the app's data files to `data/out/`. Sources and licences are in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+
 ## Run
 
 Use two terminals, both starting in the repo root:
@@ -35,7 +43,7 @@ Run each line from the repo root:
 
 ```sh
 cd web && pnpm typecheck && pnpm test && pnpm lint
-cd api && uv run pytest -q && uv run ruff check . && uv run ruff format --check .
+uv run pytest -q && uv run ruff check . && uv run ruff format --check .
 cd web && pnpm shot   # saves web/shots/latest.png
 ```
 
@@ -56,6 +64,6 @@ The API isn't deployed yet; its host gets chosen in Phase 7. Until then the live
 
 - `web/`: the browser app (React, TypeScript, Three.js)
 - `api/`: the FastAPI server
-- `pipeline/`: Python scripts that build the data files (Phase 1)
+- `pipeline/`: Python scripts that build the data files
 - `data/`: downloaded and generated data, not committed
 - `docs/`: the plan and notes

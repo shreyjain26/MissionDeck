@@ -89,6 +89,8 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      # Downloads the star catalogues, so the tests can check the real output.
+      - run: uv run python -m pipeline.build
       - run: uv run pytest -q
 
   # Skipped until the CLOUDFLARE_ACCOUNT_ID variable is set (see README).
