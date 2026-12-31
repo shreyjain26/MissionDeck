@@ -12,6 +12,7 @@ Every data, texture and audio source used by MissionDeck, with its licence and r
   - Kept stars of magnitude 6.5 or brighter, named fainter stars with a known distance, and stars needed for constellation lines. Removed the Sun.
   - Gave stars with no colour index a plain white (0.3).
   - Added an estimated radius for each star, worked out from its brightness and colour. HYG has no star sizes; ours are good to about a factor of 2.
+  - For the ten stars whose planets we show, used the measured size from the NASA Exoplanet Archive (below), and added the ones HYG doesn't have.
 - **Known limits:** about 200 stars have no measured distance. HYG places them 100,000 parsecs away, so their direction is right but their distance isn't.
 
 ## Constellation lines
@@ -24,7 +25,7 @@ Every data, texture and audio source used by MissionDeck, with its licence and r
 
 ## Planet and Moon positions: JPL DE421
 
-- **Used for:** where the Sun, Earth, Moon and Mars were (`bodies.json`)
+- **Used for:** where the Sun, the Moon and all eight planets were (`bodies.json`)
 - **Source:** [ssd.jpl.nasa.gov](https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de421.bsp), NASA Jet Propulsion Laboratory
 - **Licence:** US government work, free to use
 - **Credit:** "Planet positions: NASA/JPL DE421"
@@ -53,13 +54,28 @@ Every data, texture and audio source used by MissionDeck, with its licence and r
 - **Credit:** "Moon: NASA's Scientific Visualization Studio (Ernie Wright), LRO"
 - **What we changed:** resized
 
-## Mars map: Solar System Scope
+## Maps of the other planets: Solar System Scope
 
-- **Used for:** `textures/mars_2k.jpg` and `textures/mars_4k.jpg`
-- **Source:** [solarsystemscope.com/textures](https://www.solarsystemscope.com/textures/), 8K Mars
+- **Used for:** the 2K and 4K maps of Mercury, Venus (its clouds), Mars, Jupiter, Saturn, Uranus and Neptune, and `textures/saturn_rings.png`
+- **Source:** [solarsystemscope.com/textures](https://www.solarsystemscope.com/textures/). The exact files are listed in `pipeline/download.py`.
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **Credit:** "Mars: Solar System Scope, CC BY 4.0, resized"
+- **Credit:** "Mercury, Venus, Mars, Jupiter, Saturn, Uranus and Neptune: Solar System Scope, CC BY 4.0, resized"
 - **What we changed:** resized
+
+## Planets of other stars: NASA Exoplanet Archive
+
+- **Used for:** `pipeline/exoplanets.csv`, `systems.json`, and the size and temperature of the stars those planets circle
+- **Source:** [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), Planetary Systems Composite Parameters table ([doi:10.26133/NEA13](https://doi.org/10.26133/NEA13)), downloaded 31 December 2026. The rows we use are saved in the repo, because the archive changes every week.
+- **Licence:** public data, free to use. The archive asks for the acknowledgement below.
+- **Credit:** "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program."
+- **What we changed:** kept 10 stars and their 40 planets. Sizes, distances and orbit tilts are the archive's (measured, or its best estimate).
+- **Made up by us:** where each planet is along its orbit, and how its surface looks. Nobody has seen these planets up close. The one exception is the blue of HD 189733 b, which Hubble measured.
+
+## Uranus's rings
+
+- **Used for:** `textures/uranus_rings.png`
+- **Source:** drawn by `pipeline/textures.py` from the rings' known distances. The real rings are 2 to 100 km wide; ours are drawn wider so they can be seen.
+- **Licence:** our own work
 
 ## Apollo 11 landing audio
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatDistance, formatSpeed } from '../src/cockpit/format'
+import { formatDistance, formatMissionTime, formatSpeed } from '../src/cockpit/format'
 
 test('distances switch from km to light years', () => {
   expect(formatDistance(17_234)).toBe('17,200 km')
@@ -11,4 +11,9 @@ test('speeds switch from km/s to times the speed of light', () => {
   expect(formatSpeed(0)).toBe('Not moving')
   expect(formatSpeed(7_890)).toBe('7,890 km/s')
   expect(formatSpeed(6e11)).toBe('2 million × the speed of light')
+})
+
+test('mission time counts hours past 100, and fills up minutes and seconds', () => {
+  expect(formatMissionTime(102 * 3600 + 45 * 60 + 59)).toBe('102:45:59')
+  expect(formatMissionTime(3 * 3600 + 4)).toBe('3:00:04')
 })

@@ -14,16 +14,16 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
 ## Layout
 
 - `web/` — Vite + React + TypeScript app
-  - `src/world/` — scale system and coordinates (`coords.ts`), star and body loading
-  - `src/scene/` — react-three-fiber components: `Layers` (draws stars, then the solar system), `Stars`, `Constellations`, `Sun`, `Planet`, `NearStar`, `LandingSite`, `Flight` (moves the ship, turns the camera), `PointerControls`, `Warp`, `Halo` (air, northern lights, dust and star rays)
+  - `src/world/` — scale system and coordinates (`coords.ts`), star and body loading, `systems.ts` (planets of other stars), `labels.ts` (which names to show)
+  - `src/scene/` — react-three-fiber components: `Layers` (draws stars, then the solar system), `Stars`, `Constellations`, `Sun`, `SolarSystem`, `Planet`, `Rings`, `SodiumTail`, `Exoplanets`, `WhenNear` (loads big maps only when needed), `WorldLabels`, `NearStar`, `LandingSite`, `Flight` (moves the ship, turns the camera), `PointerControls`, `Warp`, `Halo` (air, northern lights, dust and star rays)
   - `src/ship/` — `shipStore.ts` (Zustand), `stepShip.ts` (runs one frame), `input.ts`, `flight.ts`, `autopilot.ts` with `path.ts`, `timing.ts` and `styles.ts` (how each arrival looks), `safety.ts`, `pick.ts`
-  - `src/cockpit/` — UI panels: `Destinations`, `StarMap`, `Controls`, `Speaker`, `Messages`, `Warning`
+  - `src/cockpit/` — UI panels: `DestinationMenu` and `MissionPanel` (search and transcript) exist; planned: `Destinations`, `StarMap`, `Controls`, `Speaker`, `Messages`, `Warning`
   - `src/mission/` — `missionClock.ts`, audio player, transcript sync
   - `src/api/` — generated types (`types.ts`, never edit by hand) and fetch helpers
   - `tests/` — all unit tests, one test file per source file (`src/scene/cubeStore.ts` → `tests/cubeStore.test.ts`)
-- `api/` — FastAPI app (`api/main.py`, `api/routers/`, `api/models.py`); tests in `api/tests/`, one file per module
+- `api/` — FastAPI app (`api/main.py`, `api/routers/`, `api/models.py`, `api/database.py`, `api/schema.py`); tests in `api/tests/`, one file per module
 - `pipeline/` — Python scripts that build everything in `data/out/`; tests in `pipeline/tests/`, one file per module. Transcripts are corrected by hand in `pipeline/missions/*.csv`
-- `data/raw/` (git-ignored downloads), `data/out/` (generated app data; the web app needs it, and `web/public/data` links to it)
+- `data/raw/` (git-ignored downloads), `data/out/` (generated app data; the web app needs it, and `web/public/data` links to it), `data/api/missiondeck.db` (the API's read-only database, built by the pipeline)
 - `docs/` — `PLAN.md`, `DECISIONS.md` (why things are the way they are; add to it when a choice isn't obvious), `scale.md`, `DATA_SOURCES.md`, `perf.md`
 
 ## Commands
@@ -34,7 +34,7 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
 - API: `cd api && uv run uvicorn api.main:app --reload --port 8000`
 - API tests: `cd api && uv run pytest -q` · lint: `uv run ruff check . && uv run ruff format .`
 - Build data: `uv run python -m pipeline.build` · pipeline tests: `uv run pytest -q pipeline`
-- Regenerate API types: `cd web && pnpm gen:api` (needs the API running)
+- Regenerate API types: `cd web && pnpm gen:api` (the API doesn't need to be running; a test fails if you forget)
 
 ## Hard rules
 

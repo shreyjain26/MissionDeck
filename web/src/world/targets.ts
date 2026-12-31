@@ -26,6 +26,8 @@ export function starDestination(
   return {
     id: `star-${star}`,
     kind: 'star',
+    group: 'Stars',
+    fact: null,
     name,
     arrivalKm: [
       x + (shipKm[0] - x) * back,
@@ -72,6 +74,8 @@ export function constellationDestination(
   return {
     id: `constellation-${constellation.id}`,
     kind: 'constellation',
+    group: 'Constellations',
+    fact: null,
     name: constellation.name,
     arrivalKm,
     lookAtKm: [middle.x, middle.y, middle.z],

@@ -14,10 +14,18 @@ const TWO_PI = Math.PI * 2
 type Props = {
   body: BodyData
   spins?: boolean
+  spinHours?: number // when the clouds on the map turn at another speed than the ground
+  startsTurned?: number // radians: which side of the map to show first
   children?: ReactNode // things fixed to the surface, such as landing sites
 }
 
-export default function Planet({ body, spins = false, children }: Props) {
+export default function Planet({
+  body,
+  spins = false,
+  spinHours = body.rotationHours,
+  startsTurned = 0,
+  children,
+}: Props) {
   const map = useLoader(TextureLoader, `/data/textures/${body.id}_${MAP_SIZE}.jpg`, undefined)
   const globe = useRef<Group>(null)
   const surface = useRef<Mesh>(null)
@@ -29,13 +37,13 @@ export default function Planet({ body, spins = false, children }: Props) {
     placeBody(globe.current, body.positionKm, body.radiusKm, state)
     if (spins && !reducedMotion.matches) {
       const hours = (delta / 3600) * SPIN_SPEED_UP
-      surface.current.rotation.y += (hours / body.rotationHours) * TWO_PI
+      surface.current.rotation.y += (hours / spinHours) * TWO_PI
     }
   })
 
   return (
     <group ref={globe} quaternion={orientation}>
-      <mesh ref={surface}>
+      <mesh ref={surface} rotation-y={startsTurned}>
         <sphereGeometry args={[body.radiusKm / KM_PER_UNIT, 128, 96]} />
         <meshStandardMaterial
           map={map}

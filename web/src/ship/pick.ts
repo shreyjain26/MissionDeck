@@ -1,10 +1,12 @@
 import { Vector3 } from 'three'
-import { BODIES, type BodyId } from '../world/bodies'
+import { BODIES } from '../world/bodies'
 import { KM_PER_PARSEC, type Position } from '../world/coords'
 import type { StarData } from '../world/stars'
+import { EXOPLANETS } from '../world/systems'
 
-export type Picked = { body: BodyId } | { star: number } | null
+export type Picked = { body: string } | { star: number } | null
 
+const WORLDS = [...BODIES, ...EXOPLANETS]
 const FINGER_PX = 14 // how far off a click may be
 const FAINTEST_VISIBLE = 6.5 // the shader hides fainter stars
 
@@ -19,9 +21,9 @@ export function pick(
   const to = new Vector3()
 
   // Planets first: they are in front of the stars. The nearest one wins.
-  let body: BodyId | null = null
+  let body: string | null = null
   let nearest = Infinity
-  for (const { id, positionKm, radiusKm } of BODIES) {
+  for (const { id, positionKm, radiusKm } of WORLDS) {
     to.set(positionKm[0] - shipKm[0], positionKm[1] - shipKm[1], positionKm[2] - shipKm[2])
     const distance = to.length()
     // From far outside the solar system its bodies all sit in one spot, too small to see.

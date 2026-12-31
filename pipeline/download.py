@@ -61,6 +61,42 @@ MARS_MAP = Source(
     url="https://www.solarsystemscope.com/textures/download/8k_mars.jpg",
     sha256="4cc52149924abc6ae507d63032f994e1d42a55cb82c09e002d1a567ff66c23ee",
 )
+SOLAR_SYSTEM_SCOPE = "https://www.solarsystemscope.com/textures/download/"
+MERCURY_MAP = Source(
+    filename="mercury.jpg",
+    url=SOLAR_SYSTEM_SCOPE + "8k_mercury.jpg",
+    sha256="5c8bd885ae3571c6ba2cd34b3446b9c6d767e314bf0ee8c1d5c147cadd388fc3",
+)
+VENUS_MAP = Source(
+    filename="venus.jpg",
+    url=SOLAR_SYSTEM_SCOPE + "4k_venus_atmosphere.jpg",
+    sha256="a14aeba3c6ad7a56f989bb32008dec548077aeded420495b34df98f2dc14ba91",
+)
+JUPITER_MAP = Source(
+    filename="jupiter.jpg",
+    url=SOLAR_SYSTEM_SCOPE + "8k_jupiter.jpg",
+    sha256="0bd844bf20822c4e3e80882b077859833c0dac44c7e4e1e0cd63d1b1b6d43085",
+)
+SATURN_MAP = Source(
+    filename="saturn.jpg",
+    url=SOLAR_SYSTEM_SCOPE + "8k_saturn.jpg",
+    sha256="0d39a4a490c87c3edabe00a3881a29bb3418364178c79c534fe0986e97e09853",
+)
+SATURN_RINGS = Source(
+    filename="saturn_rings.png",
+    url=SOLAR_SYSTEM_SCOPE + "8k_saturn_ring_alpha.png",
+    sha256="f1f826933c9ff87d64ecf0518d6256b8ed990b003722794f67e96e3d2b876ae4",
+)
+URANUS_MAP = Source(
+    filename="uranus.jpg",
+    url=SOLAR_SYSTEM_SCOPE + "2k_uranus.jpg",
+    sha256="d15239d46f82d3ea13d2b260b5b29b2a382f42f2916dae0694d0387b1204a09d",
+)
+NEPTUNE_MAP = Source(
+    filename="neptune.jpg",
+    url=SOLAR_SYSTEM_SCOPE + "2k_neptune.jpg",
+    sha256="cb42ea82709741d28b0af44d8b283cbc6dbd0c521a7f0e1e1e010ade00977df6",
+)
 APOLLO_11_AUDIO_1 = Source(
     filename="a11a1021133-3114.mp3",
     url="https://apollojournals.org/alsj/a11/a11a1021133-3114.mp3",

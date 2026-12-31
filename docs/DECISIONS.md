@@ -4,6 +4,55 @@ Why MissionDeck works the way it does, newest phase first. Each phase also says 
 
 Add an entry when a choice was not obvious, or when we did something differently from `PLAN.md`.
 
+## All planets, other star systems, and Phase 4: the API (finished 31 December 2026)
+
+### All eight planets
+
+**Every planet has its own look and its own arrival.** Asked for by Shrey. The arrivals are in `src/ship/styles.ts`, the air and storms in `src/scene/haloShader.ts`.
+
+| | The trip | Around the planet |
+| --- | --- | --- |
+| Mercury | Quick, tight hook | A faint tail of sodium, blown away from the Sun (it is real) |
+| Venus | Everything turns backwards, like Venus itself | Thick yellow air |
+| Jupiter | Long, wide sweep | Lightning at night and northern lights |
+| Saturn | Low glide over the rings | Rings, with the planet's shadow on them |
+| Uranus | The ship lies on its side, like Uranus | Thin rings, standing upright |
+| Neptune | A plunge through a blue spiral | Fast winds |
+
+**Names on the screen.** A planet far away is smaller than a pixel, so you couldn't find it. Each one now has a dot and a name that you can click. A name is hidden when a larger planet's name would overlap it, or when something is in front of the planet.
+
+**Maps load only when you come near (`WhenNear.tsx`).** Loading all planets at the start would be slow on a phone.
+
+### Other star systems
+
+**Ten real stars with 40 real planets,** plus eight famous stars to visit. Sizes, distances and orbit tilts come from NASA. **Where a planet is along its orbit, and how it looks, is our guess:** nobody has seen these planets up close. `DATA_SOURCES.md` says exactly what is real.
+
+**The planets of a star are only drawn, and only watched by the safety system, near that star.** The trip planner looks at every planet close to the route.
+
+**A "Fly to" menu instead of buttons.** There are 75 places now. Phase 5 replaces it with a real panel.
+
+### Phase 4: the API
+
+**The database is outside `data/out/`.** Everything in `data/out/` is published with the website. The database is only for the API, so it is in `data/api/`. The API opens it read-only.
+
+**`Destination` is also the plan's `Route`.** A route is stored as the place where it ends (see Phase 3), so a second model would hold the same fields.
+
+**Our own type generator instead of `openapi-typescript`.** *(Different from the plan.)* That package is deprecated and doesn't support our TypeScript version. `api/schema.py` writes `types.ts` from the same Pydantic models. A test fails if the file is out of date.
+
+**The site works without the API.** If it can't be reached, the menu uses the list built into the site. Only the transcript search needs it. The API gets a host in Phase 7.6, so until then search doesn't work on the live site.
+
+**Mission time is in one place,** `src/mission/missionClock.ts`. A search result sets it, and the transcript follows. In Phase 6 the audio will drive it.
+
+**Left out:** 4.6, "Ask Mission Control". The plan marks it as optional.
+
+### How we know it is done
+
+- **Never too close:** the route tests now cover the new places as well.
+- **Correct planets:** the poles of all eight planets were checked against their known tilt and orbit.
+- **The tests notice mistakes:** 28 bugs were planted on purpose. 26 were caught. The other two needed new tests, and are now caught too.
+- **Looked at in a real browser,** on a computer-sized and a phone-sized window. Comparing the pictures showed that the names of Mars and Neptune were visible through the Moon; that is fixed and has a test.
+- **Speed:** about 700 frames per second at 1280 × 720 at eight places, the same as before
+
 ## Phase 3: Navigation (finished 31 December 2026)
 
 ### How flying works, in one paragraph
@@ -72,13 +121,9 @@ The plan says: fly freely with the keyboard, ride a smooth path with a warp effe
 - **Smooth arrival:** each destination is flown in a test that fails if the ship jumps at the end or triggers a warning on the way.
 - **The Sun:** a test flies at it at full thrust and sees free → warning → rebound → free.
 - **The tests notice mistakes:** 24 bugs were planted on purpose (12 of them in the speed and arrival styles), and all 24 were caught.
+- **On a real phone:** Shrey checked the controls and the sound of the alarm.
 - **Looked at in a real browser:** warp, warning, rebound, single constellations, and the arrivals at Earth, the Moon, Mars, the Sun and Betelgeuse.
 - **Speed:** about 700 frames per second at 1280 × 720 on Shrey's Mac (target: 60).
-
-### Not checked yet
-
-- On a real phone. Pinch and the on-screen buttons are only tested in code.
-- How the alarm sounds. The code that starts and stops it is tested, but nobody has listened to it.
 
 ## Phase 2: The universe (finished 30 December 2026)
 

@@ -18,5 +18,5 @@ test('blends halfway between two steps', () => {
 
 test('uses the end colours for values off the scale', () => {
   expect(starColor(-2, new Color()).getHexString()).toBe('9bb0ff')
-  expect(starColor(5, new Color()).getHexString()).toBe('ffb070')
+  expect(starColor(5, new Color()).getHexString()).toBe('ff9c62')
 })

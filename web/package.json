@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "gen:api": "uv run python -m api.schema",
     "shot": "node scripts/shot.ts",
     "shot:compare": "node scripts/compare-shots.ts"
   },

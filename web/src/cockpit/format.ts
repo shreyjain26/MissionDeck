@@ -21,3 +21,10 @@ export function formatSpeed(kmPerSecond: number): string {
     ? `${short(kmPerSecond)} km/s`
     : `${short(kmPerSecond / LIGHT_SPEED_KM_S)} × the speed of light`
 }
+
+/** Hours, minutes and seconds since launch, the way Mission Control wrote it: 102:45:59. */
+export function formatMissionTime(seconds: number): string {
+  const hours = Math.floor(seconds / 3600)
+  const two = (value: number) => String(Math.floor(value)).padStart(2, '0')
+  return `${hours}:${two((seconds % 3600) / 60)}:${two(seconds % 60)}`
+}

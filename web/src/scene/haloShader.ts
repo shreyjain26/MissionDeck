@@ -46,6 +46,83 @@ const START = /* glsl */ `
   float air(float miss) {
     return miss < 1.0 ? pow(miss, 9.0) : exp((1.0 - miss) / 0.013);
   }
+  /** Curtains of light in a ring around each pole, at night. 'edge' is how far north: 0 to 1. */
+  float aurora(float edge) {
+    float height = abs(vPlace.y);
+    float ring = smoothstep(edge, edge + 0.05, height) * (1.0 - smoothstep(edge + 0.07, edge + 0.11, height));
+    float curtains = blobs(vec3(vPlace.x * 14.0, vPlace.z * 14.0, uTime * 0.35));
+    float rays = blobs(vec3(vPlace.x * 60.0, vPlace.z * 60.0, uTime * 0.8));
+    return ring * smoothstep(0.4, 0.8, curtains) * (0.5 + rays);
+  }
+  /** Now and then a spot of cloud lights up at night. Never with less motion: time stands still. */
+  float lightning() {
+    if (uTime == 0.0) return 0.0;
+    vec3 cell = floor(vPlace * 7.0);
+    float moment = floor(uTime * 2.5 + random(cell) * 10.0);
+    float struck = step(0.985, random(cell + moment * 0.37));
+    float spot = 1.0 - smoothstep(0.0, 0.45, length(fract(vPlace * 7.0) - 0.5));
+    return struck * spot * exp(-4.0 * fract(uTime * 2.5 + random(cell) * 10.0));
+  }
+`
+
+export const airShader = /* glsl */ `
+  ${START}
+  void main() {
+    #include <logdepthbuf_fragment>
+    gl_FragColor = vec4(uColor * air(missDistance()) * daylight() * 0.6, 1.0);
+    #include <colorspace_fragment>
+  }
+`
+
+// A thick, bright layer of air over clouds of acid, with lightning on the night side.
+export const venusHaloShader = /* glsl */ `
+  ${START}
+  void main() {
+    #include <logdepthbuf_fragment>
+    float miss = missDistance();
+    float day = daylight();
+    float glow = miss < 1.0 ? pow(miss, 4.0) : exp((1.0 - miss) / 0.02);
+    vec3 light = uColor * glow * (day * 0.75 + 0.05); // the air bends some light to the night side
+    if (miss < 1.0) light += vec3(0.8, 0.85, 1.0) * lightning() * (1.0 - day);
+    gl_FragColor = vec4(light, 1.0);
+    #include <colorspace_fragment>
+  }
+`
+
+// The strongest northern lights of all the planets, and lightning between the clouds.
+export const jupiterHaloShader = /* glsl */ `
+  ${START}
+  void main() {
+    #include <logdepthbuf_fragment>
+    float miss = missDistance();
+    float day = daylight();
+    vec3 light = uColor * air(miss) * day * 0.3;
+    if (miss < 1.0) {
+      light += vec3(0.45, 0.35, 1.0) * aurora(0.87) * (1.4 - day);
+      light += vec3(0.8, 0.85, 1.0) * lightning() * (1.0 - day);
+    }
+    gl_FragColor = vec4(light, 1.0);
+    #include <colorspace_fragment>
+  }
+`
+
+// Long white wisps, torn along by the wind. Each latitude blows at its own speed.
+export const neptuneHaloShader = /* glsl */ `
+  ${START}
+  void main() {
+    #include <logdepthbuf_fragment>
+    float miss = missDistance();
+    float wind = uTime * 0.12 * (0.4 + abs(vPlace.y));
+    vec3 blown = vec3(
+      vPlace.x * cos(wind) - vPlace.z * sin(wind),
+      vPlace.y,
+      vPlace.x * sin(wind) + vPlace.z * cos(wind)
+    );
+    float wisps = blobs(blown * vec3(4.0, 34.0, 4.0)) * blobs(blown * vec3(9.0, 60.0, 9.0) + 7.0);
+    float clouds = miss < 1.0 ? smoothstep(0.36, 0.62, wisps) * 0.55 : 0.0;
+    gl_FragColor = vec4((uColor * air(miss) * 0.8 + vec3(0.85, 0.93, 1.0) * clouds) * daylight(), 1.0);
+    #include <colorspace_fragment>
+  }
 `
 
 // Blue air, and curtains of green light around the poles at night.
@@ -55,15 +132,8 @@ export const earthHaloShader = /* glsl */ `
     #include <logdepthbuf_fragment>
     float miss = missDistance();
     float day = daylight();
-
-    float height = abs(vPlace.y);
-    float ring = smoothstep(0.86, 0.91, height) * (1.0 - smoothstep(0.93, 0.97, height));
-    float curtains = blobs(vec3(vPlace.x * 14.0, vPlace.z * 14.0, uTime * 0.35));
-    float rays = blobs(vec3(vPlace.x * 60.0, vPlace.z * 60.0, uTime * 0.8));
-    float aurora = ring * smoothstep(0.4, 0.8, curtains) * (0.5 + rays) * (1.0 - day);
-
     vec3 light = uColor * air(miss) * day * 0.7;
-    if (miss < 1.0) light += vec3(0.15, 1.0, 0.45) * aurora * 0.9;
+    if (miss < 1.0) light += vec3(0.15, 1.0, 0.45) * aurora(0.86) * (1.0 - day) * 0.9;
     gl_FragColor = vec4(light, 1.0);
     #include <colorspace_fragment>
   }

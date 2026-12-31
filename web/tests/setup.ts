@@ -2,6 +2,7 @@ import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import { useDisplayStore } from '../src/scene/displayStore'
 import { releaseAll } from '../src/ship/input'
+import { useMissionClock } from '../src/mission/missionClock'
 import { resetShip, useShipStore } from '../src/ship/shipStore'
 import { setLoadedStars } from '../src/world/stars'
 
@@ -10,6 +11,7 @@ afterEach(() => {
   cleanup()
   useDisplayStore.setState(useDisplayStore.getInitialState())
   useShipStore.setState(useShipStore.getInitialState())
+  useMissionClock.setState(useMissionClock.getInitialState())
   resetShip()
   releaseAll()
   setLoadedStars(undefined)

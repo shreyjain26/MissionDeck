@@ -1,6 +1,6 @@
 """Checks the real output files against facts about the sky.
 
-The first run downloads the sources (about 110 MB) into data/raw/.
+The first run downloads the sources (about 130 MB) into data/raw/.
 """
 
 import json
@@ -65,7 +65,7 @@ class Globe:
 @pytest.fixture(scope="module")
 def folder(tmp_path_factory: pytest.TempPathFactory) -> Path:
     folder = tmp_path_factory.mktemp("out")
-    build(out_dir=folder)
+    build(out_dir=folder, database=folder / "missiondeck.db")
     return folder
 
 
@@ -152,6 +152,31 @@ def test_distances_between_bodies(globes: dict[str, Globe]) -> None:
     # Earth is at its furthest from the Sun in early July.
     assert distance("earth", "sun") == pytest.approx(152.0e6, abs=0.2e6)
     assert 206e6 < distance("mars", "sun") < 250e6
+
+
+def test_planets_are_as_far_from_the_sun_as_they_should_be(
+    globes: dict[str, Globe],
+) -> None:
+    # The closest and furthest each one gets, in millions of km.
+    ranges = {
+        "mercury": (46, 70),
+        "venus": (107, 109),
+        "jupiter": (740, 817),
+        "saturn": (1_347, 1_507),
+        "uranus": (2_732, 3_006),
+        "neptune": (4_450, 4_560),
+    }
+    for body, (nearest, furthest) in ranges.items():
+        distance = np.linalg.norm(globes[body].position) / 1e6
+        assert nearest < distance < furthest, body
+
+
+def test_star_systems_match_the_stars(sky: Sky, folder: Path) -> None:
+    systems = json.loads((folder / "systems.json").read_text(encoding="utf-8"))
+    for system in systems:
+        parsecs = np.array(system["position_km"]) / 30_856_775_814_913.67
+        assert parsecs.tolist() == pytest.approx(sky.positions[system["star"]].tolist())
+        assert system["radius_km"] == sky.radii[system["star"]]
 
 
 def test_the_sky_over_the_landing_site(
