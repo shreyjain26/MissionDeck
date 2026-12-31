@@ -22,7 +22,7 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
   - `src/api/` — generated types (`types.ts`, never edit by hand) and fetch helpers
   - `tests/` — all unit tests, one test file per source file (`src/scene/cubeStore.ts` → `tests/cubeStore.test.ts`)
 - `api/` — FastAPI app (`api/main.py`, `api/routers/`, `api/models.py`); tests in `api/tests/`, one file per module
-- `pipeline/` — Python scripts that build everything in `data/out/`
+- `pipeline/` — Python scripts that build everything in `data/out/`; tests in `pipeline/tests/`, one file per module
 - `data/raw/` (git-ignored downloads), `data/out/` (generated app data)
 - `docs/` — `PLAN.md`, `scale.md`, `DATA_SOURCES.md`, `perf.md`
 
@@ -33,7 +33,7 @@ The full plan with checklists is in `docs/PLAN.md`. Work one phase at a time, in
 - Screenshots: `cd web && pnpm shot` (Playwright; saves to `web/shots/`)
 - API: `cd api && uv run uvicorn api.main:app --reload --port 8000`
 - API tests: `cd api && uv run pytest -q` · lint: `uv run ruff check . && uv run ruff format .`
-- Build data: `uv run python -m pipeline.build`
+- Build data: `uv run python -m pipeline.build` · pipeline tests: `uv run pytest -q pipeline`
 - Regenerate API types: `cd web && pnpm gen:api` (needs the API running)
 
 ## Hard rules

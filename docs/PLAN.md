@@ -76,10 +76,10 @@ Each browser layer only reads from the one below it: the cockpit shows the shipâ
 
 Python is the right tool here: it has the best astronomy libraries, and all the heavy work happens once, not in the browser.
 
-- [ ] **1.1 Stars.**
+- [x] **1.1 Stars.**
   - Uses: HYG database (CSV, CC BY-SA), `pandas`.
   - How: keep stars with magnitude â‰¤ 6.5 (what the eye can see; roughly 9,000) plus named bright stars. Keep x, y, z in parsecs, magnitude, colour index, name and the Yale Bright Star ID. Write a compact binary file (`stars.bin`, Float32 arrays) plus a small `stars_meta.json` for names.
-- [ ] **1.2 Constellations.**
+- [x] **1.2 Constellations.**
   - Uses: the constellation-lines dataset keyed by Yale Bright Star IDs.
   - How: map each line to star indices in `stars.bin`; write `constellations.json` (name, lines, centre direction). Check that Orion and the Big Dipper look right.
 - [ ] **1.3 Solar system positions.**
