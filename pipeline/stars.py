@@ -19,11 +19,19 @@ SUN_COLOR_INDEX = 0.656
 SUN_ABSOLUTE_MAGNITUDE = 4.83
 
 SUN_ID = 0
-COLUMNS = ["id", "hr", "proper", "dist", "mag", "ci", "x", "y", "z"]
+KM_PER_PARSEC = 30_856_775_814_913.67
+
+COLUMNS = ["id", "hip", "hr", "proper", "dist", "mag", "ci", "x", "y", "z"]
 
 
 def load_catalogue(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, usecols=COLUMNS, dtype={"hr": "Int64"})
+    catalogue = pd.read_csv(
+        path, usecols=COLUMNS, dtype={"hip": "Int64", "hr": "Int64"}
+    )
+    # Only known for stars with planets: see add_hosts in systems.py.
+    catalogue["host"] = pd.Series(pd.NA, index=catalogue.index, dtype="object")
+    catalogue["known_radius_km"] = np.nan
+    return catalogue
 
 
 def select_stars(catalogue: pd.DataFrame, needed_hr: set[int]) -> pd.DataFrame:
@@ -53,17 +61,26 @@ def index_by_hr(stars: pd.DataFrame) -> dict[int, int]:
     return {int(hr): int(index) for index, hr in with_hr.items()}
 
 
+def temperature(color_index: pd.Series | float) -> pd.Series | float:
+    """Ballesteros' formula: colour index to temperature in kelvin."""
+    x = 0.92 * color_index
+    return 4600 * (1 / (x + 1.7) + 1 / (x + 0.62))
+
+
+def color_index_from_temperature(kelvin: float) -> float:
+    """The same formula backwards, looked up in a table."""
+    color_index = np.linspace(4, -0.4, 2000)  # np.interp wants rising temperatures
+    return float(np.interp(kelvin, temperature(color_index), color_index))
+
+
 def surface_glow(color_index: pd.Series | float) -> pd.Series | float:
     """How much visible light a patch of a star's surface gives off."""
-    # Ballesteros' formula: colour index to temperature in kelvin.
-    x = 0.92 * color_index
-    temperature = 4600 * (1 / (x + 1.7) + 1 / (x + 0.62))
     # Planck's law for green light (550 nm), without the constant factors.
-    return 1 / (np.exp(14.388e-3 / (550e-9 * temperature)) - 1)
+    return 1 / (np.exp(14.388e-3 / (550e-9 * temperature(color_index))) - 1)
 
 
-def estimate_radii(stars: pd.DataFrame) -> pd.Series:
-    """Estimate each star's radius in km. The catalogue has no star sizes.
+def star_radii(stars: pd.DataFrame) -> pd.Series:
+    """Each star's radius in km: measured for stars with planets, estimated for the rest.
 
     Two stars with the same colour glow equally per patch of surface, so the
     one that gives off more light must be bigger. Good to about a factor of 2.
@@ -71,7 +88,8 @@ def estimate_radii(stars: pd.DataFrame) -> pd.Series:
     absolute_magnitude = stars["mag"] - 5 * np.log10(stars["dist"] / 10)
     light = 10 ** (0.4 * (SUN_ABSOLUTE_MAGNITUDE - absolute_magnitude))
     glow = surface_glow(stars["ci"]) / surface_glow(SUN_COLOR_INDEX)
-    return SUN_RADIUS_KM * np.sqrt(light / glow)
+    estimate = SUN_RADIUS_KM * np.sqrt(light / glow)
+    return stars["known_radius_km"].fillna(estimate)
 
 
 def write_stars(stars: pd.DataFrame, out_dir: Path) -> None:
@@ -86,7 +104,7 @@ def write_stars(stars: pd.DataFrame, out_dir: Path) -> None:
             stars[["x", "y", "z"]].to_numpy().ravel(),
             stars["mag"].to_numpy(),
             stars["ci"].to_numpy(),
-            estimate_radii(stars).to_numpy(),
+            star_radii(stars).to_numpy(),
         ]
     ).astype("<f4")
     if not np.isfinite(values).all():

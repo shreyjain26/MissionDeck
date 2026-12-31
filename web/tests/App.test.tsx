@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
+import { fetchDestinations } from '../src/api/client'
 import { fetchHealth } from '../src/api/health'
 import App from '../src/App'
 import Scene from '../src/scene/Scene'
@@ -7,9 +8,11 @@ import Scene from '../src/scene/Scene'
 // jsdom can't draw 3D, so a stand-in replaces the scene here. The real one is
 // checked by the screenshot job.
 vi.mock('../src/scene/Scene')
-// The debug panel loads late and has buttons with the same names. Visitors never get it.
+// The debug panel loads late. Visitors never get it.
 vi.mock('../src/scene/DebugPanel', () => ({ default: () => null }))
 vi.mock('../src/api/health')
+vi.mock('../src/api/client')
+beforeEach(() => void vi.mocked(fetchDestinations).mockRejectedValue(new Error('offline')))
 
 test('shows the scene and the controls', async () => {
   vi.mocked(fetchHealth).mockResolvedValue('ok')
@@ -17,7 +20,7 @@ test('shows the scene and the controls', async () => {
   render(<App />)
 
   expect(screen.getByText('3D scene')).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Earth' })).toBeTruthy()
+  expect(screen.getByRole('option', { name: 'Earth' })).toBeTruthy()
   expect(await screen.findByText('API: ok')).toBeTruthy()
 })
 
@@ -30,6 +33,6 @@ test('keeps the page up when the 3D view crashes', async () => {
   render(<App />)
 
   expect(screen.getByRole('alert').textContent).toContain("couldn't start")
-  expect(screen.getByRole('button', { name: 'Earth' })).toBeTruthy()
+  expect(screen.getByRole('option', { name: 'Earth' })).toBeTruthy()
   expect(await screen.findByText('API: ok')).toBeTruthy()
 })

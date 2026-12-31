@@ -9,6 +9,7 @@ const STEPS: [colorIndex: number, color: Color][] = [
   [0.65, new Color('#fff4ea')], // the Sun
   [1.0, new Color('#ffd2a1')],
   [1.6, new Color('#ffb070')], // cool and orange: Betelgeuse
+  [2.4, new Color('#ff9c62')], // the smallest and coolest: TRAPPIST-1
 ]
 
 /** Turns a colour index into a screen colour, blending between the steps above. */

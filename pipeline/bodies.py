@@ -1,4 +1,4 @@
-"""Step 1.3: where the Sun, Earth, Moon and Mars were when Apollo 11 landed.
+"""Step 1.3: where the Sun, the planets and the Moon were when Apollo 11 landed.
 
 Positions are in kilometres from the Sun, along the same axes as the stars.
 """
@@ -19,16 +19,45 @@ DAYS_PER_CENTURY = 36525
 # orbit (from the plane of Earth's orbit, for the Sun).
 FACTS = {
     "sun": {"name": "Sun", "radius_km": 695_700, "tilt_deg": 7.25},
+    "mercury": {"name": "Mercury", "radius_km": 2439.7, "tilt_deg": 0.03},
+    "venus": {"name": "Venus", "radius_km": 6051.8, "tilt_deg": 177.36},
     "earth": {"name": "Earth", "radius_km": 6371.0, "tilt_deg": 23.44},
     "moon": {"name": "Moon", "radius_km": 1737.4, "tilt_deg": 6.68},
     "mars": {"name": "Mars", "radius_km": 3389.5, "tilt_deg": 25.19},
+    "jupiter": {"name": "Jupiter", "radius_km": 69_911, "tilt_deg": 3.13},
+    "saturn": {"name": "Saturn", "radius_km": 58_232, "tilt_deg": 26.73},
+    "uranus": {"name": "Uranus", "radius_km": 25_362, "tilt_deg": 97.77},
+    "neptune": {"name": "Neptune", "radius_km": 24_622, "tilt_deg": 28.32},
 }
+# Venus and Uranus spin backwards.
 DEGREES_PER_DAY = {
     "sun": 14.1844,
+    "mercury": 6.1385025,
+    "venus": -1.4813688,
     "earth": 360.9856235,
     "moon": 13.17635815,
     "mars": 350.89198226,
+    "jupiter": 870.536,
+    "saturn": 810.7939024,
+    "uranus": -501.1600928,
+    "neptune": 536.3128492,
 }
+# For the pole (right ascension, declination) and the spin: the angle in 2000, and how
+# much the pole's two angles change per century. The tiny wobbles are left out.
+STEADY_ROTATION = {
+    "mercury": (281.0097, -0.0328, 61.4143, -0.0049, 329.5469),
+    "venus": (272.76, 0, 67.16, 0, 160.20),
+    "mars": (317.68143, -0.1061, 52.88650, -0.0609, 176.630),
+    "jupiter": (268.056595, -0.006499, 64.495303, 0.002413, 284.95),
+    "saturn": (40.589, -0.036, 83.537, -0.004, 38.90),
+    "uranus": (257.311, 0, -15.175, 0, 203.81),
+}
+
+
+# For the giants, the file only has the balance point of the planet and its moons. That is
+# at most a few hundred km from the planet's own centre.
+GIANTS = ("jupiter", "saturn", "uranus", "neptune")
+NAME_IN_EPHEMERIS = {body: f"{body} barycenter" for body in GIANTS}
 
 
 def rotation_angles(body: str, days: float) -> tuple[float, float, float]:
@@ -43,12 +72,16 @@ def rotation_angles(body: str, days: float) -> tuple[float, float, float]:
         return 286.13, 63.87, 84.176 + turned
     if body == "earth":
         return -0.641 * centuries, 90 - 0.557 * centuries, 190.147 + turned
-    if body == "mars":
+    if body == "neptune":
+        wobble = np.radians(357.85 + 52.316 * centuries)
         return (
-            317.68143 - 0.1061 * centuries,
-            52.88650 - 0.0609 * centuries,
-            176.630 + turned,
+            299.36 + 0.70 * float(np.sin(wobble)),
+            43.46 - 0.51 * float(np.cos(wobble)),
+            253.18 + turned - 0.48 * float(np.sin(wobble)),
         )
+    if body in STEADY_ROTATION:
+        ra, ra_change, dec, dec_change, spin = STEADY_ROTATION[body]
+        return ra + ra_change * centuries, dec + dec_change * centuries, spin + turned
     return _moon_rotation_angles(days, centuries, turned)
 
 
@@ -72,7 +105,9 @@ def build_bodies(ephemeris_path: Path, moment: str = LANDING) -> dict:
     bodies = []
     for body, facts in FACTS.items():
         pole, prime = orientation(body, julian_date - J2000)
-        position = ephemeris[body].at(time).position.km - sun
+        position = (
+            ephemeris[NAME_IN_EPHEMERIS.get(body, body)].at(time).position.km - sun
+        )
         bodies.append(
             {
                 "id": body,

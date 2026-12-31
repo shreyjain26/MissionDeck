@@ -19,10 +19,9 @@ export async function openPage(url: string, options: { calm?: boolean } = {}) {
   return { browser, page, errors }
 }
 
-/** Clicks a button that starts a trip, then skips to the arrival. */
+/** Picks a place in the menu, then skips to the arrival. */
 export async function flyTo(page: Page, name: string) {
-  // first(): the debug panel has buttons with the same names, further down the page
-  await page.getByRole('button', { name, exact: true }).first().click()
+  await page.getByLabel('Fly to').selectOption({ label: name })
   await skipTrip(page)
 }
 

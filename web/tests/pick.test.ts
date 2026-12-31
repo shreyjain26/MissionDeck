@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { pick } from '../src/ship/pick'
 import { getBody } from '../src/world/bodies'
 import { KM_PER_PARSEC, type Position } from '../src/world/coords'
+import { EXOPLANETS } from '../src/world/systems'
 import { fakeStars } from './fakeStars'
 
 const PIXEL = 0.001 // radians
@@ -27,4 +28,10 @@ test('stars too faint to see cannot be picked', () => {
 
 test('from far away, clicking the Sun picks the Sun and not a planet beside it', () => {
   expect(pick(new Vector3(0, 0, -1), farAway, stars, PIXEL)).toEqual({ body: 'sun' })
+})
+
+test('planets of other stars can be picked too', () => {
+  const planet = EXOPLANETS.find(({ id }) => id === 'trappist-1-e')!
+  const [px, py, pz] = planet.positionKm
+  expect(pick(new Vector3(0, 0, 1), [px, py, pz - 50_000], stars, PIXEL)).toEqual({ body: planet.id })
 })

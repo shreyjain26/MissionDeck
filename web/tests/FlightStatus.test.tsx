@@ -15,6 +15,7 @@ test('says what the ship is doing, and Skip ends a trip', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
   act(() => stepShip(0.016, 0.001, false))
   expect(screen.getByText('At Mars')).toBeTruthy()
+  expect(screen.getByText(/Dust storms/)).toBeTruthy()
 
   fireEvent.click(screen.getByRole('button', { name: 'Fly free' }))
   expect(screen.getByText('Flying free')).toBeTruthy()

@@ -42,3 +42,11 @@ test('stays still when it should not spin, or the visitor wants less motion', as
   expect((await renderPlanet('moon', false)).surface.rotation.y).toBe(0)
   expect((await renderPlanet('earth', true, true)).surface.rotation.y).toBe(0)
 })
+
+test('Venus turns backwards, and its clouds have their own speed', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  const renderer = await create(<Planet body={getBody('venus')} spins spinHours={-96} startsTurned={1} />)
+  await renderer.advanceFrames(60, 1)
+  const surface = (renderer.scene.children[0].instance as Group).children[0]
+  expect(surface.rotation.y).toBeCloseTo(1 - (Math.PI * 2) / 96)
+})

@@ -23,3 +23,9 @@
   margin: 0;
   padding: 24px;
 }
+
+/* On a phone, long names in a menu must not push it over the flight pad. */
+.bar label,
+.bar select {
+  max-width: 100%;
+}

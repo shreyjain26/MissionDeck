@@ -13,24 +13,49 @@ from pipeline.constellations import (
     read_strokes,
     write_constellations,
 )
+from pipeline.database import write_database
 from pipeline.download import fetch
 from pipeline.routes import build_routes, write_routes
 from pipeline.sites import SITES, write_sites
 from pipeline.stars import load_catalogue, select_stars, write_stars
-from pipeline.textures import write_textures
+from pipeline.systems import (
+    add_hosts,
+    build_systems,
+    load_exoplanets,
+    write_systems,
+)
+from pipeline.textures import write_saturn_rings, write_textures, write_uranus_rings
 from pipeline.transcript import build_mission, to_seconds, write_mission
 
 DATA_DIR = Path(__file__).parents[1] / "data"
 RAW_DIR = DATA_DIR / "raw"
 OUT_DIR = DATA_DIR / "out"
+DATABASE = (
+    DATA_DIR / "api" / "missiondeck.db"
+)  # not in out/: the website doesn't need it
+
+PLANET_MAPS = {
+    "mercury": download.MERCURY_MAP,
+    "venus": download.VENUS_MAP,
+    "earth": download.EARTH_MAP,
+    "moon": download.MOON_MAP,
+    "mars": download.MARS_MAP,
+    "jupiter": download.JUPITER_MAP,
+    "saturn": download.SATURN_MAP,
+    "uranus": download.URANUS_MAP,
+    "neptune": download.NEPTUNE_MAP,
+}
 
 
-def build(raw_dir: Path = RAW_DIR, out_dir: Path = OUT_DIR) -> None:
+def build(
+    raw_dir: Path = RAW_DIR, out_dir: Path = OUT_DIR, database: Path = DATABASE
+) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     strokes = read_strokes(fetch(download.CONSTELLATION_LINES, raw_dir))
     needed_hr = {hr for stroke in strokes for hr in stroke.hr}
-    catalogue = load_catalogue(fetch(download.HYG, raw_dir))
+    exoplanets = load_exoplanets()
+    catalogue = add_hosts(load_catalogue(fetch(download.HYG, raw_dir)), exoplanets)
     stars = select_stars(catalogue, needed_hr)
     write_stars(stars, out_dir)
     print(f"Stars: {len(stars)}")
@@ -42,16 +67,21 @@ def build(raw_dir: Path = RAW_DIR, out_dir: Path = OUT_DIR) -> None:
     bodies = build_bodies(fetch(download.EPHEMERIS, raw_dir))
     write_bodies(bodies, out_dir)
     write_sites(out_dir)
-    write_routes(build_routes(bodies, SITES, stars), out_dir)
-    print("Bodies, landing sites and routes: done")
+    systems = build_systems(stars, exoplanets)
+    write_systems(systems, out_dir)
+    routes = build_routes(bodies, SITES, stars, systems)
+    write_routes(routes, out_dir)
+    print(f"Bodies, landing sites, {len(systems)} star systems and routes: done")
 
-    write_textures("earth", fetch(download.EARTH_MAP, raw_dir), out_dir)
-    write_textures("moon", fetch(download.MOON_MAP, raw_dir), out_dir)
-    write_textures("mars", fetch(download.MARS_MAP, raw_dir), out_dir)
+    for body, source in PLANET_MAPS.items():
+        write_textures(body, fetch(source, raw_dir), out_dir)
+    write_saturn_rings(fetch(download.SATURN_RINGS, raw_dir), out_dir)
+    write_uranus_rings(out_dir)
     print("Textures: done")
 
     mission = build_mission()
     write_mission(mission, out_dir)
+    write_database(database, routes, SITES, [mission])
     clips = [
         Clip(
             fetch(download.APOLLO_11_AUDIO_1, raw_dir),

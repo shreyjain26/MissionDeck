@@ -1,0 +1,33 @@
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  text-shadow: 0 0 4px black;
+  transform: translate(-9px, -50%); /* the dot goes exactly on the planet */
+}
+
+.label[hidden] {
+  display: none;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  box-shadow: 0 0 6px 1px var(--accent);
+}
+
+.label:focus-visible {
+  outline: 2px solid var(--accent);
+}

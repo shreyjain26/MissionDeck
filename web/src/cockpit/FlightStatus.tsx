@@ -38,6 +38,7 @@ export default function FlightStatus() {
     <div className={styles.status}>
       <strong>{doing}</strong>
       <span>{text}</span>
+      {orbiting?.fact && !trip && <p className={styles.fact}>{orbiting.fact}</p>}
       {trip && (
         <button type="button" onClick={skipTrip}>
           Skip

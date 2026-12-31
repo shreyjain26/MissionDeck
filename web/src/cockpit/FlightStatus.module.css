@@ -17,3 +17,13 @@
   font-variant-numeric: tabular-nums;
   transform: translateX(-50%);
 }
+
+.fact {
+  order: 1; /* below everything else, on its own line */
+  flex-basis: 100%;
+  max-width: 60ch;
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.85;
+}

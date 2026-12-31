@@ -2,7 +2,7 @@
 
 A browser spaceship cockpit: fly through a correctly scaled universe of real stars and planets, visit the Apollo landing sites, and hear the real mission audio.
 
-Early days: you can fly through the real stars and constellations, visit the Sun, Earth, Moon and Mars, and look down on the six Apollo landing sites. The API (Phase 4), the full cockpit and the mission audio come next. The full plan is in [docs/PLAN.md](docs/PLAN.md), and the reasons behind it in [docs/DECISIONS.md](docs/DECISIONS.md).
+You can fly through the real stars and constellations, visit all eight planets and 40 planets of other stars, look down on the six Apollo landing sites, and search what was said during the first landing. The full cockpit and the mission audio come next. The full plan is in [docs/PLAN.md](docs/PLAN.md), and the reasons behind it in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Setup
 
@@ -21,7 +21,7 @@ pnpm exec playwright install --only-shell chromium   # for pnpm shot
 uv run python -m pipeline.build
 ```
 
-This downloads the source files (about 110 MB, first time only) and writes the app's data files to `data/out/`. Sources and licences are in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+This downloads the source files (about 130 MB, first time only) and writes the app's data files to `data/out/` and the API's database to `data/api/`. Sources and licences are in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 The web app needs these files, so do this before running it.
 
@@ -37,13 +37,13 @@ cd api && uv run uvicorn api.main:app --reload --port 8000
 cd web && pnpm dev
 ```
 
-Then open http://localhost:5173.
+Then open http://localhost:5173. Only the transcript search needs the API; everything else works without it.
 
 ## Fly
 
 | Do this | To |
 | --- | --- |
-| Click a planet, a star or a button | Fly there (Skip arrives at once) |
+| Pick a place under "Fly to", or click a planet, a star or a name | Fly there (Skip arrives at once) |
 | Scroll, pinch, or W and S | Move forwards and backwards |
 | Drag | Look around, or circle the planet you're at |
 | A and D, or the arrow keys | Turn |
@@ -72,7 +72,7 @@ When the checks pass on `main`, the web app deploys to Cloudflare Pages. That st
 2. Create an API token with the "Cloudflare Pages: Edit" permission.
 3. In the GitHub repo, under Settings → Secrets and variables → Actions, add the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`.
 
-The API isn't deployed yet; its host gets chosen in Phase 7. Until then the live site shows "API: offline".
+The API isn't deployed yet; its host gets chosen in Phase 7. Until then the live site shows "API: offline", and its transcript search says it can't be reached.
 
 ## Folders
 

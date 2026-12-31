@@ -178,19 +178,19 @@ Python is the right tool here: it has the best astronomy libraries, and all the 
 
 FastAPI is the right choice: it’s light, typed with Pydantic, and generates an API schema the frontend can turn into TypeScript types. Big files (stars, textures, audio) are served as static files, not through the API.
 
-- [ ] **4.1 Data models.**
+- [x] **4.1 Data models.**
   - Uses: Pydantic.
   - How: `Destination`, `Site`, `Mission`, `Utterance` (time, speaker, text), `Route`. Same field names as the pipeline output.
-- [ ] **4.2 Database.**
+- [x] **4.2 Database.**
   - Uses: SQLite with its built-in full-text search (FTS5), created by the pipeline.
   - How: one file `missiondeck.db`, read-only at runtime; no database server to run.
-- [ ] **4.3 Endpoints.**
+- [x] **4.3 Endpoints.**
   - Uses: FastAPI routers.
   - How: `GET /destinations`, `GET /missions/{id}`, `GET /missions/{id}/utterances?from=&to=`, `GET /search?q=` (returns mission, time and a snippet), `GET /health`.
-- [ ] **4.4 Typed client.**
-  - Uses: `openapi-typescript`.
+- [x] **4.4 Typed client.**
+  - Uses: `api/schema.py`, our own small generator. (The plan said `openapi-typescript`, but it is deprecated; see `DECISIONS.md`.)
   - How: generate `web/src/api/types.ts` from FastAPI’s schema, so frontend and backend can’t drift apart.
-- [ ] **4.5 Tests.**
+- [x] **4.5 Tests.**
   - Uses: `pytest` + FastAPI’s `TestClient`.
   - How: one test per endpoint, including an empty search and an unknown mission.
 - [ ] **4.6 Later, optional: “Ask Mission Control”.**

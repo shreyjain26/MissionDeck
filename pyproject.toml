@@ -39,3 +39,7 @@ pipeline = [
 # `uv sync` installs both groups. The API server needs neither.
 [tool.uv]
 default-groups = ["dev", "pipeline"]
+
+# Lets api/tests and pipeline/tests both have a file with the same name.
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"

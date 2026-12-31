@@ -3,8 +3,8 @@ import { hazardsAlong } from '../src/ship/hazards'
 import { type Path, planPath, pointAt } from '../src/ship/path'
 import { type Hazard, safetyRadius, warningRadius } from '../src/ship/safety'
 import type { MutablePosition, Position } from '../src/world/coords'
-import { DESTINATIONS } from '../src/world/destinations'
 import { distanceBetween } from '../src/world/vec'
+import { realPairs } from './realPairs'
 import { makeRandom, randomDirection } from './random'
 
 const ball: Hazard = { name: 'Ball', centreKm: [0, 0, 0], radiusKm: 100, isStar: false }
@@ -85,11 +85,9 @@ test('random trips around one ball never enter its safety radius', () => {
   }
 })
 
-const pairs = DESTINATIONS.flatMap((from) =>
-  DESTINATIONS.filter((to) => to !== from).map((to) => [from, to] as const),
-)
+const pairs = realPairs()
 test('every route between two real destinations stays outside every safety radius', () => {
-  expect(pairs).toHaveLength(12 * 11)
+  expect(pairs.length).toBeGreaterThan(600)
   for (const [from, to] of pairs) {
     const hazards = hazardsAlong(from.arrivalKm, to.arrivalKm)
     const path = planPath(from.arrivalKm, to.arrivalKm, hazards)

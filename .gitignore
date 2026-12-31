@@ -1,6 +1,7 @@
 # Generated and downloaded data (rebuild with the pipeline)
 data/raw/*
 data/out/*
+data/api/*
 !data/**/.gitkeep
 
 # Python
