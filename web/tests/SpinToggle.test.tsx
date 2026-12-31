@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { useCubeStore } from '../scene/cubeStore'
-import SpinToggle from './SpinToggle'
+import { useCubeStore } from '../src/scene/cubeStore'
+import SpinToggle from '../src/cockpit/SpinToggle'
 
 test('clicking changes the store and the label', () => {
   render(<SpinToggle />)

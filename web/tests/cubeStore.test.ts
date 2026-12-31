@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { useCubeStore } from './cubeStore'
+import { useCubeStore } from '../src/scene/cubeStore'
 
 test('toggleSpin stops and restarts the cube', () => {
   expect(useCubeStore.getState().spinning).toBe(true)

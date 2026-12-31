@@ -16,7 +16,7 @@ export default defineConfig({
   test: {
     // jsdom is a pretend browser page, so components can be tested in Node.
     environment: 'jsdom',
-    setupFiles: './src/test-setup.ts',
+    setupFiles: './tests/setup.ts',
     restoreMocks: true,
     unstubGlobals: true,
   },

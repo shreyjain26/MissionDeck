@@ -1,8 +1,8 @@
 import { create } from '@react-three/test-renderer'
 import type { BoxGeometry, Mesh, MeshStandardMaterial } from 'three'
 import { expect, test } from 'vitest'
-import { useCubeStore } from './cubeStore'
-import SpinningCube from './SpinningCube'
+import { useCubeStore } from '../src/scene/cubeStore'
+import SpinningCube from '../src/scene/SpinningCube'
 
 async function renderCube() {
   const renderer = await create(<SpinningCube size={2} color="#ff0000" />)

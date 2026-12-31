@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { fetchHealth } from './health'
+import { fetchHealth } from '../src/api/health'
 
 function stubFetch(response: Response) {
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(response)

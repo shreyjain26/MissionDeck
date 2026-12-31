@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { fetchHealth } from '../api/health'
-import ApiStatus from './ApiStatus'
+import { fetchHealth } from '../src/api/health'
+import ApiStatus from '../src/cockpit/ApiStatus'
 
-vi.mock('../api/health')
+vi.mock('../src/api/health')
 
 test('shows "checking…" and then the API status', async () => {
   vi.mocked(fetchHealth).mockResolvedValue('ok')
