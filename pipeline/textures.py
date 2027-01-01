@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 WIDTHS = {"2k": 2048, "4k": 4096}
-JPEG_QUALITY = 88
+QUALITY = 82  # WebP looks the same as the JPEGs we had, at about half the size
 
 # A ring picture is one thin strip, from the inner edge (left) to the outer edge (right).
 RING_SIZE = (2048, 4)
@@ -38,7 +38,7 @@ def write_textures(body: str, source: Path, out_dir: Path) -> None:
         colour = image.convert("RGB")
     for label, width in WIDTHS.items():
         resized = colour.resize((width, width // 2), Image.Resampling.LANCZOS)
-        resized.save(folder / f"{body}_{label}.jpg", quality=JPEG_QUALITY)
+        resized.save(folder / f"{body}_{label}.webp", quality=QUALITY)
 
 
 def write_saturn_rings(source: Path, out_dir: Path) -> None:

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { type ShipState, useShipStore } from '../ship/shipStore'
+import Captions from './Captions'
 import styles from './Hud.module.css'
 import Icon from './Icon'
 
@@ -49,6 +50,7 @@ export default function FlightStatus() {
             </button>
           </div>
         )}
+        <Captions />
       </div>
       <p className={styles.badge} role="status">
         <Icon name="orbit" /> {doing}

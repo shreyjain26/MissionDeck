@@ -1,9 +1,11 @@
 import { Suspense, lazy } from 'react'
 import styles from './App.module.css'
 import Cockpit from './cockpit/Cockpit'
+import Startup from './cockpit/Startup'
 import ErrorBoundary from './ErrorBoundary'
-import Scene from './scene/Scene'
 
+// The 3D view is a separate download, so the cockpit doesn't have to wait for it.
+const Scene = lazy(() => import('./scene/Scene'))
 const DebugPanel = import.meta.env.DEV ? lazy(() => import('./scene/DebugPanel')) : null
 
 const sceneError = (
@@ -19,7 +21,10 @@ export default function App() {
     <>
       <Cockpit>
         <ErrorBoundary fallback={sceneError}>
-          <Scene />
+          <Suspense fallback={null}>
+            <Scene />
+          </Suspense>
+          <Startup />
         </ErrorBoundary>
       </Cockpit>
       {DebugPanel && (

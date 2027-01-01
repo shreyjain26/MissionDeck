@@ -20,7 +20,8 @@ CREATE TABLE destinations (
 );
 CREATE TABLE missions (
     id TEXT PRIMARY KEY, title TEXT NOT NULL, site TEXT NOT NULL REFERENCES sites (id),
-    start INTEGER NOT NULL, duration INTEGER NOT NULL, audio TEXT NOT NULL,
+    start INTEGER NOT NULL, duration INTEGER NOT NULL,
+    landing INTEGER NOT NULL, landed_call INTEGER NOT NULL, audio TEXT NOT NULL,
     speakers TEXT NOT NULL
 );
 CREATE TABLE utterances (

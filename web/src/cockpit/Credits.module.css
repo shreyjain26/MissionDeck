@@ -1,0 +1,47 @@
+.credits {
+  box-sizing: border-box;
+  width: min(44em, 94vw);
+  max-height: 86vh;
+  padding: 0 1.4em 1.4em;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--glass-solid);
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.credits::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.credits form {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1em 0 0.8em;
+  background: rgb(5 20 29);
+}
+
+.credits h2,
+.credits h3,
+.credits p {
+  margin: 0;
+}
+
+.credits h3 {
+  margin-top: 1.2em;
+  color: var(--holo);
+  font-size: 1em;
+}
+
+.credits section p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.credits a {
+  color: var(--fg);
+}

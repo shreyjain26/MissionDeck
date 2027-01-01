@@ -18,7 +18,7 @@ def test_writes_both_sizes_the_right_way_up(tmp_path: Path) -> None:
     write_textures("mars", tmp_path / "map.png", tmp_path)
 
     for label, size in {"2k": (2048, 1024), "4k": (4096, 2048)}.items():
-        with Image.open(tmp_path / "textures" / f"mars_{label}.jpg") as image:
+        with Image.open(tmp_path / "textures" / f"mars_{label}.webp") as image:
             assert image.size == size
             red, _, blue = image.getpixel((10, 10))
             assert red > 200 and blue < 50

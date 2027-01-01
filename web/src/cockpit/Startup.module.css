@@ -1,0 +1,46 @@
+.startup {
+  position: absolute;
+  top: 50%; /* below the aiming cross */
+  left: 50%;
+  width: 15em;
+  padding: 1em 1.3em;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--glass);
+  color: var(--fg);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.startup p {
+  margin: 0 0 0.6em;
+  color: var(--holo);
+}
+
+.startup ul {
+  margin: 0;
+  padding: 0;
+  font-size: 0.8em;
+  line-height: 1.9;
+  list-style: none;
+}
+
+.startup li {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.startup li[data-ready='true'] span {
+  color: var(--holo);
+}
+
+/* A phone on its side: no room below the aiming cross, so beside it. */
+@media (max-height: 499px) {
+  .startup {
+    top: 30%;
+    left: 22%;
+  }
+}

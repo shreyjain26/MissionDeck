@@ -46,7 +46,8 @@ export default function Constellations() {
       })),
     [positions],
   )
-  // Both shaders share these, so one update reaches the lines and the rings.
+  // The lines and the rings share the list of strengths and the colour. Each has its own copy of
+  // a plain number, so the rings are told the pixel ratio separately.
   const uniforms = useMemo(
     () => ({
       uStrength: { value: new Float32Array(CONSTELLATIONS.length) },
@@ -64,13 +65,14 @@ export default function Constellations() {
   )
   const reducedMotion = useReducedMotion()
   const material = useRef<ShaderMaterial>(null)
+  const ringMaterial = useRef<ShaderMaterial>(null)
   const names = useRef<Group>(null)
 
   useFrame(({ gl, size, camera }, delta) => {
-    if (!material.current || !names.current) return
-    const { uStrength, uScreen, uPixelRatio, uTime, uSteady } = material.current.uniforms
+    if (!material.current || !ringMaterial.current || !names.current) return
+    const { uStrength, uScreen, uTime, uSteady } = material.current.uniforms
     uScreen.value.set(size.width, size.height)
-    uPixelRatio.value = gl.getPixelRatio()
+    ringMaterial.current.uniforms.uPixelRatio.value = gl.getPixelRatio()
 
     uTime.value += delta
     uSteady.value = reducedMotion.matches ? 1 : 0
@@ -135,6 +137,7 @@ export default function Constellations() {
           <bufferAttribute attach="attributes-owner" args={[rings.owner, 1]} />
         </bufferGeometry>
         <shaderMaterial
+          ref={ringMaterial}
           uniforms={uniforms}
           vertexShader={ringVertexShader}
           fragmentShader={ringFragmentShader}

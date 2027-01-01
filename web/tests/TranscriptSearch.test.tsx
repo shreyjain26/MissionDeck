@@ -4,10 +4,14 @@ import { searchTranscripts } from '../src/api/client'
 import type { SearchResult } from '../src/api/types'
 import TranscriptSearch from '../src/cockpit/TranscriptSearch'
 import { useMissionClock } from '../src/mission/missionClock'
+import { stubSound } from './fakeAudio'
 import { useShipStore } from '../src/ship/shipStore'
 
 vi.mock('../src/api/client')
-beforeEach(() => void vi.useFakeTimers())
+beforeEach(() => {
+  stubSound()
+  vi.useFakeTimers()
+})
 afterEach(() => void vi.useRealTimers())
 
 const result = (snippet: string): SearchResult => ({
@@ -31,6 +35,7 @@ test('picking a result jumps to that moment and flies to the landing site', asyn
   fireEvent.click(screen.getByRole('button', { name: /102:45:59.*Neil Armstrong/ }))
   expect(useMissionClock.getState().seconds).toBe(1089)
   expect(useShipStore.getState().trip?.destination.id).toBe('apollo11')
+  expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('') // back to the messages
 })
 
 test('waits until the typing pauses, and never searches for nothing', async () => {
@@ -59,7 +64,7 @@ test('a slow answer to an earlier search does not replace a newer one', async ()
   expect(screen.getByRole('button').textContent).toContain('new')
 })
 
-test('says so when nothing is found, or when the API is offline', async () => {
+test('says so when nothing is found, and searches by itself when the API is offline', async () => {
   vi.mocked(searchTranscripts).mockResolvedValueOnce([])
   render(<TranscriptSearch />)
   type('xylophone')
@@ -69,5 +74,5 @@ test('says so when nothing is found, or when the API is offline', async () => {
   vi.mocked(searchTranscripts).mockRejectedValueOnce(new Error('offline'))
   type('eagle')
   await wait()
-  expect(screen.getByRole('status').textContent).toContain("isn't reachable")
+  expect(screen.getByRole('button', { name: /The Eagle has landed/ })).toBeTruthy()
 })

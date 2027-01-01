@@ -45,7 +45,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # Without an API_URL variable, the site uses what is built in (see README).
       - run: pnpm build
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
       # Keep the built site so the deploy job ships exactly what was checked.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -99,7 +102,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      # Keep the 130 MB of source files between runs. They only change when
+      # Keep the 155 MB of source files between runs. They only change when
       # download.py does.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

@@ -8,6 +8,7 @@ import Flight from './Flight'
 import Layers from './Layers'
 import NearStar from './NearStar'
 import PointerControls from './PointerControls'
+import Quality from './Quality'
 import SolarSystem from './SolarSystem'
 import Stars from './Stars'
 import { useStarSystem } from './useStarSystem'
@@ -49,6 +50,7 @@ export default function Scene() {
         <OtherStars />
       </Layers>
       <PointerControls />
+      <Quality />
       {import.meta.env.DEV && <Stats className={styles.stats} />}
     </Canvas>
   )

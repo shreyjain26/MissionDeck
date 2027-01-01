@@ -4,6 +4,88 @@ Why MissionDeck works the way it does, newest phase first. Each phase also says 
 
 Add an entry when a choice was not obvious, or when we did something differently from `PLAN.md`.
 
+## Phase 7: Speed, phones, all six landings and going live (finished 31 December 2026)
+
+### All six landings
+
+**Every landing has its recording now.** The plan's first version had only Apollo 11, so Phase 6 stopped there. Apollo 12, 14, 15, 16 and 17 are now built the same way: NASA's recording, and the words from NASA's typed transcripts. `pipeline/landings.py` lists them. Apollo 13 never landed.
+
+**The times come from listening.** The typed transcripts are rounded to seconds or worse. Speech recognition found when each line is spoken, and the words stayed NASA's. About 30 lines of Apollo 17 could not be found that way, so their times are estimates. The announcer on the Apollo 15 recording is not in NASA's transcript, so those words come from speech recognition.
+
+**All recordings are equally loud.** Some tapes were twice as loud as others.
+
+### Speed
+
+Numbers are in `perf.md`.
+
+**Maps are WebP, not KTX2.** *(Different from the plan.)* KTX2 saves memory on the graphics card, but needs an extra tool to build and an extra decoder to download. WebP halved the files (14 to 6.3 MB) with neither.
+
+**The sharp 4K map is loaded only when you are close enough to see the difference,** and never on a phone.
+
+**The cockpit comes first, then the 3D view.** They are separate downloads, so there is something on screen almost at once. "Systems starting" shows what is still loading, and blocks nothing.
+
+**The picture gets simpler when the frame rate drops** (`Quality.tsx`): first less sharp, then without glow. After going up and down three times it stops trying, so the picture doesn't keep changing.
+
+### Phones
+
+**A round pad for the thumb** replaces the four arrow buttons. The buttons are still inside it, for a keyboard or a screen reader.
+
+### Hosting
+
+**The site stays on Cloudflare Pages.** It is only files: free, no server to look after, and every merge into `main` goes live by itself. The largest file is about 5 MB; the limit is 25 MB. Its one weakness, that it can't send part of a file, is already solved (see Phase 6).
+
+**The API has no host.** *(Different from the plan.)* Everything it offers is also built into the site. Free hosts put a server to sleep, and the first visitor waits about a minute. To host it later: set the GitHub variable `API_URL`, and `ALLOWED_ORIGINS` on the API's host.
+
+**Credits are read from `DATA_SOURCES.md`,** so there is one list, not two.
+
+### How we know it is done
+
+- **The timing:** 17 to 25 lines of each finished recording were compared with speech recognition. Half of them are within 0.2 seconds. The worst are 4.4 seconds off (Apollo 14) and 2.2 seconds (Apollo 15).
+- **Looked at in a real browser:** the start, Apollo 17 playing, the credits, the thumb pad, and a phone-sized window upright and on its side.
+- **A slow computer:** without a graphics card the picture went down through the steps by itself. That showed a bug, now fixed: without the glow, the stars disappeared.
+- **An older bug, found on the way:** the rings around constellation stars were half as big as intended on sharp screens. They are the right size now.
+- **The tests notice mistakes:** 16 bugs were planted on purpose. 15 were caught. The other one needed a new test, and is now caught too.
+
+### Not checked yet
+
+- On a real phone, including the frame rate.
+- The new recordings by ear, from start to end.
+- With a real screen reader.
+
+## Phase 6: Mission audio and messages (finished 31 December 2026)
+
+**One clock, and the sound drives it.** `player.ts` plays the recording and copies its time to `missionClock.ts`. The messages, scrub bar, countdown, captions and lights only read that clock. There is no timer anywhere, so text and sound can't drift apart.
+
+**The whole recording is downloaded before it plays** (about 5 MB, on arrival). Our host, Cloudflare Pages, can't send just a part of a file, and without that a browser can't jump to a later moment. Playing directly from the address would have worked on a laptop and failed on the live site.
+
+**The transcript is built into the site.** *(Different from the plan, which reads it from the API.)* It is small, and the API has no host. The messages now work everywhere. The API still serves the same lines.
+
+**Search asks the API first, and searches by itself if that fails.** The API's search is better: "landing" also finds "landed". The built-in one only finds words that start the same.
+
+**No `react-virtuoso`.** *(Different from the plan.)* It helps with thousands of messages; a recording has about 200. Add it when there is a much longer transcript.
+
+**Nothing plays until you press Play.** Browsers block sound that starts by itself. Arriving gets the recording ready and shows the button in the window.
+
+**Captions when the Comms panel is closed.** On a phone the panel covers the view, so the current line is also shown in the window.
+
+**The picture of the sound is real.** The pipeline measures how loud each of 90 parts is (`waveform`). It also stores when the lander touched down (`landing`) and when "The Eagle has landed" is said (`landed_call`).
+
+**The cockpit goes dim at "The Eagle has landed",** for five seconds, but the words and any warning stay lit.
+
+**Radio words.** `glossary.ts` explains the terms. Pointing at one shows its meaning. The list under "Radio words" has them all, because a phone has no mouse pointer.
+
+### How we know it is done
+
+- **Heard by a real browser:** after 9 seconds of playing, the clock had moved 8 to 9 seconds. Scrubbing, search and clicking a message land on the right moment.
+- **Looked at:** the arrival, the messages, the search and the landing moment, on a computer-sized window and on a phone-sized one, upright and on its side.
+- **The tests notice mistakes:** 20 bugs were planted on purpose, and all 20 were caught.
+- **Speed:** about 650 frames per second while playing, at 1280 × 720 on Shrey's Mac.
+
+### Not checked yet
+
+- On a real phone. Safari plays this kind of file (Opus in Ogg) only since version 18.4; older iPhones will show that the recording didn't load.
+- By ear, that every line appears exactly when it is spoken. The times come from NASA's transcript, which is rounded to seconds.
+
 ## Phase 5: The cockpit (finished 31 December 2026)
 
 The first version put the view in a box with four panels around it. Shrey found that it looked like a TV panel, so it was replaced by a cockpit modelled on a picture Shrey chose.
@@ -25,8 +107,6 @@ The first version put the view in a box with four panels around it. Shrey found 
 **Clicking the map is an extra for the mouse.** Its shapes are too small to be good buttons. With a keyboard, the list of destinations and the constellation menu do the same.
 
 **The red edge flashes once per second.** Quick flashes (more than three per second) can cause seizures. With `prefers-reduced-motion` it doesn't flash at all.
-
-**The Play button does nothing yet.** The recordings come in Phase 6.
 
 ### Trips
 
@@ -100,9 +180,9 @@ The first version put the view in a box with four panels around it. Shrey found 
 
 **Our own type generator instead of `openapi-typescript`.** *(Different from the plan.)* That package is deprecated and doesn't support our TypeScript version. `api/schema.py` writes `types.ts` from the same Pydantic models. A test fails if the file is out of date.
 
-**The site works without the API.** If it can't be reached, the menu uses the list built into the site. Only the transcript search needs it. The API gets a host in Phase 7.6, so until then search doesn't work on the live site.
+**The site works without the API.** If it can't be reached, the menu uses the list built into the site. (Since Phase 6 the transcript search works without it too.) Phase 7 decided not to host the API.
 
-**Mission time is in one place,** `src/mission/missionClock.ts`. A search result sets it, and the transcript follows. In Phase 6 the audio will drive it.
+**Mission time is in one place,** `src/mission/missionClock.ts`. Since Phase 6 the audio drives it.
 
 **Left out:** 4.6, "Ask Mission Control". The plan marks it as optional.
 

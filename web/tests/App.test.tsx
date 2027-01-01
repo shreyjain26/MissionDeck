@@ -7,7 +7,7 @@ import Scene from '../src/scene/Scene'
 
 // jsdom can't draw 3D, so a stand-in replaces the scene here. The real one is
 // checked by the screenshot job.
-vi.mock('../src/scene/Scene')
+vi.mock('../src/scene/Scene', () => ({ default: vi.fn() }))
 // The debug panel loads late. Visitors never get it.
 vi.mock('../src/scene/DebugPanel', () => ({ default: () => null }))
 vi.mock('../src/api/health')
@@ -19,7 +19,7 @@ test('shows the scene and the controls', async () => {
   vi.mocked(Scene).mockReturnValue(<div>3D scene</div>)
   render(<App />)
 
-  expect(screen.getByText('3D scene')).toBeTruthy()
+  expect(await screen.findByText('3D scene')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Earth' })).toBeTruthy()
   expect(await screen.findByText('API: ok')).toBeTruthy()
 })
@@ -32,7 +32,7 @@ test('keeps the page up when the 3D view crashes', async () => {
   })
   render(<App />)
 
-  expect(screen.getByRole('alert').textContent).toContain("couldn't start")
+  expect((await screen.findByRole('alert')).textContent).toContain("couldn't start")
   expect(screen.getByRole('button', { name: 'Earth' })).toBeTruthy()
   expect(await screen.findByText('API: ok')).toBeTruthy()
 })

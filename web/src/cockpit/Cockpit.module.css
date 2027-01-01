@@ -10,3 +10,12 @@
   inset: 0;
   isolation: isolate; /* the names in the 3D view stay below the cabin */
 }
+
+/* "The Eagle has landed": for a few seconds there is only the Moon, and the words. */
+.cockpit > :not(.view) {
+  transition: filter 1.2s;
+}
+
+.cockpit[data-dimmed='true'] > :not(.view, .words, [data-panel='comms']) {
+  filter: brightness(0.3);
+}

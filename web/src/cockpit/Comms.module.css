@@ -2,7 +2,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.9em;
+  gap: 0.6em;
   min-height: 0;
 }
 
@@ -37,30 +37,101 @@
   border-color: var(--holo);
 }
 
-.player > svg {
+/* The slider lies on top of the picture of the sound. Only its handle can be seen. */
+.scrub {
+  position: relative;
   flex: 1;
   min-width: 0;
-  fill: var(--holo);
-  opacity: 0.8;
+  height: 2.4em;
 }
 
-.soon {
-  margin: 0.5em 0 0;
+.scrub svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--holo);
+}
+
+.scrub input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.scrub input::-webkit-slider-thumb {
+  width: 3px;
+  height: 2.6em;
+  border-radius: 2px;
+  background: var(--fg);
+  box-shadow: 0 0 6px var(--holo);
+  appearance: none;
+}
+
+.scrub input::-moz-range-thumb {
+  width: 3px;
+  height: 2.6em;
+  border: 0;
+  border-radius: 2px;
+  background: var(--fg);
+}
+
+.times,
+.volume {
+  display: flex;
+  gap: 0.8em;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.35em 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.volume button {
+  padding: 1px 8px;
   font-size: 0.9em;
-  font-style: italic;
+}
+
+.volume input {
+  flex: 1;
+  min-width: 0;
+}
+
+.landings {
+  display: flex;
+  gap: 0.4em;
+  margin-top: 0.6em;
+}
+
+.landings button {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35em 0;
+}
+
+.landings button[aria-current='true'] {
+  border-color: var(--holo);
+  color: var(--holo);
+}
+
+.hint {
+  margin: 0 0 0.6em;
 }
 
 .transcript {
+  display: flex;
   flex: 1;
-  min-height: 60px;
-  margin-right: -0.6em;
-  padding: 0.8em 0.6em 0 0;
-  overflow-y: auto;
+  flex-direction: column;
+  min-height: 9em;
+  padding-top: 0.8em;
   border-top: 1px solid var(--edge);
 }
 
 .search {
   display: block;
+  flex: none;
 }
 
 .search input {
@@ -70,21 +141,33 @@
   font-size: inherit;
 }
 
+/* A phone on its side: everything keeps its size, and the whole panel scrolls. */
+@media (max-height: 499px) {
+  .comms {
+    overflow-y: auto;
+  }
+
+  .transcript {
+    flex: none;
+    height: 17em;
+  }
+}
+
 @media (max-width: 799px) {
   .search input {
     font-size: 16px; /* smaller text makes an iPhone zoom in */
   }
 }
 
-.results,
-.lines {
+.results {
+  min-height: 0;
   margin: 0.6em 0 0;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
 }
 
-.results button,
-.lines li {
+.results button {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -102,11 +185,6 @@
   background: var(--control);
 }
 
-.lines li[aria-current] {
-  background: var(--chosen);
-  box-shadow: inset 2px 0 var(--holo);
-}
-
 .source {
   display: flex;
   justify-content: space-between;
@@ -120,7 +198,38 @@
   content: '▸ ';
 }
 
-.api {
+.glossary {
+  flex: none;
+  max-height: 30%;
+  overflow-y: auto;
+}
+
+.glossary summary {
+  cursor: pointer;
+}
+
+.glossary dl,
+.glossary dd {
+  margin: 0.2em 0 0;
+}
+
+.glossary dt {
+  margin-top: 0.5em;
+  color: var(--holo);
+}
+
+.small button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.small {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  margin: 0;
   color: var(--muted);
   font-size: 0.8em;
 }

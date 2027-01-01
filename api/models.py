@@ -50,6 +50,8 @@ class Mission(BaseModel):
     site: Site
     start: int  # mission time when the recording starts, in seconds since launch
     duration: int
+    landing: int  # seconds into the recording
+    landed_call: int  # when "The Eagle has landed" is said, in the same seconds
     audio: str
     speakers: dict[str, Speaker]
 

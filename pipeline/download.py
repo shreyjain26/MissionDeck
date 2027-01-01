@@ -107,6 +107,52 @@ APOLLO_11_AUDIO_2 = Source(
     url="https://apollojournals.org/alsj/a11/a11a1023114-4746.mp3",
     sha256="f08a8f45ffe6effcde4954924de5414a63111e1fa33322646dccfbcc8f17ac83",
 )
+JOURNAL = "https://apollojournals.org/alsj/"
+APOLLO_12_AUDIO = Source(
+    filename="a12a.1101331.mp3",
+    url=JOURNAL + "a12/a12a.1101331.mp3",
+    sha256="39e3bf1bb29feda7de75d27e222cf0d395f3f36dfebd214225612561ecb011a5",
+)
+APOLLO_14_AUDIO_1 = Source(
+    filename="a14a_1075837.mp3",
+    url=JOURNAL + "a14/a14a_1075837.mp3",
+    sha256="5b5203c3dddda24b59a0cc39fe168c7c56ad1fb779bc92fdb0d126b20179a42e",
+)
+APOLLO_14_AUDIO_2 = Source(
+    filename="a14a_1081524.mp3",
+    url=JOURNAL + "a14/a14a_1081524.mp3",
+    sha256="ea0f0715011111acd1d203a1130f805874556f8bd6c7614004af1187509e114b",
+)
+APOLLO_15_AUDIO = Source(
+    filename="a15a1042610.mp3",
+    url=JOURNAL + "a15/a15a1042610.mp3",
+    sha256="1777f12797ac184302ceb304057b5be3ea6ed1df7e0b512504e513ee69631678",
+)
+APOLLO_16_AUDIO_1 = Source(
+    filename="a16a1041309.mp3",
+    url=JOURNAL + "a16/a16a1041309.mp3",
+    sha256="e3ec77e8a8d6e1a219a8cc15c8ccd2ffc2b4b9904b5585d68cb482444b5b7c9e",
+)
+APOLLO_16_AUDIO_2 = Source(
+    filename="a16a1042126.mp3",
+    url=JOURNAL + "a16/a16a1042126.mp3",
+    sha256="87224ed5662e79e8e87981ab481598de1c29603f2d72736fedb9722d5a3e216e",
+)
+APOLLO_16_AUDIO_3 = Source(
+    filename="a16a1043116.mp3",
+    url=JOURNAL + "a16/a16a1043116.mp3",
+    sha256="6db5d5afb701092acd32ab226e88e25a9a88aab3126db29adb8d9fdc8c2daae2",
+)
+APOLLO_17_AUDIO_1 = Source(
+    filename="a17a_1124856_to_1130348.mp3",
+    url=JOURNAL + "a17/a17a_1124856_to_1130348.mp3",
+    sha256="31f0d9116eb7e1874f99a18e773dfaec6dc9eb810041962a913dcc486595cde3",
+)
+APOLLO_17_AUDIO_2 = Source(
+    filename="A17_landing_rec_from_Net_1_at_HSK.mp3",
+    url=JOURNAL + "a17/A17_landing_rec_from_Net_1_at_HSK.mp3",
+    sha256="8177fed940f773342c9e0468ac235216f751f449689aefa0e719bf86d3b0bb6d",
+)
 
 
 def fetch(source: Source, raw_dir: Path) -> Path:

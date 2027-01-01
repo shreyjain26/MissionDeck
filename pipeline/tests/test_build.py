@@ -1,6 +1,6 @@
 """Checks the real output files against facts about the sky.
 
-The first run downloads the sources (about 130 MB) into data/raw/.
+The first run downloads the sources (about 155 MB) into data/raw/.
 """
 
 import json
@@ -11,8 +11,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from pipeline.audio import SAMPLE_RATE, read_audio
+from pipeline.audio import BARS, SAMPLE_RATE, read_audio
 from pipeline.build import build
+from pipeline.landings import LANDINGS, Landing
 
 
 class Sky:
@@ -202,7 +203,7 @@ def test_maps_line_up_with_latitude_and_longitude(
     folder: Path, tranquility: tuple[float, float]
 ) -> None:
     def colour(body: str, lat: float, lon: float) -> tuple[int, int, int]:
-        with Image.open(folder / "textures" / f"{body}_2k.jpg") as image:
+        with Image.open(folder / "textures" / f"{body}_2k.webp") as image:
             x = (lon + 180) / 360 * image.width
             y = (90 - lat) / 180 * image.height
             return image.getpixel((int(x), int(y)))
@@ -217,12 +218,16 @@ def test_maps_line_up_with_latitude_and_longitude(
     assert sum(colour("mars", 10, 70)) + 100 < sum(colour("mars", 20, 30))
 
 
-def test_audio_matches_the_mission(folder: Path) -> None:
-    text = (folder / "missions" / "apollo11-landing.json").read_text(encoding="utf-8")
+@pytest.mark.parametrize("landing", LANDINGS, ids=lambda landing: landing.id)
+def test_audio_matches_the_mission(folder: Path, landing: Landing) -> None:
+    text = (folder / "missions" / f"{landing.id}.json").read_text(encoding="utf-8")
     mission = json.loads(text)
     samples = read_audio(folder / "missions" / mission["audio"])
 
     assert len(samples) / SAMPLE_RATE == pytest.approx(mission["duration"], abs=0.1)
-    # There is sound in every minute, so neither recording is missing.
-    minutes = samples[: 19 * 60 * SAMPLE_RATE].reshape(19, -1)
+    assert len(mission["waveform"]) == BARS
+    assert max(mission["waveform"]) == 100
+    # There is sound in every minute, so no recording is missing.
+    count = mission["duration"] // 60
+    minutes = samples[: count * 60 * SAMPLE_RATE].reshape(count, -1)
     assert (np.abs(minutes.astype(float)).mean(axis=1) > 50).all()

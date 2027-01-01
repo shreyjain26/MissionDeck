@@ -1,9 +1,10 @@
 import { useFrame } from '@react-three/fiber'
-import { use, useMemo, useRef } from 'react'
+import { use, useEffect, useMemo, useRef } from 'react'
 import { AdditiveBlending, type ShaderMaterial } from 'three'
 import { loadStars } from '../world/stars'
 import { useDisplayStore } from './displayStore'
 import { starFragmentShader, starVertexShader } from './starShader'
+import { useStartup } from './startupStore'
 import { useReducedMotion } from './useReducedMotion'
 
 const TWINKLE = 0.18 // how much the brightness goes up and down
@@ -22,6 +23,8 @@ export default function Stars() {
     [],
   )
   const material = useRef<ShaderMaterial>(null)
+
+  useEffect(() => useStartup.setState({ stars: true }), [])
 
   // Uniforms are the values we send to the shader each frame.
   useFrame(({ gl }, delta) => {

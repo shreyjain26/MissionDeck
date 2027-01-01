@@ -64,3 +64,13 @@ test('no key stays stuck when the window loses focus', () => {
   expect(isHeld('forward')).toBe(false)
   releaseAll()
 })
+
+test('on a slider, only the arrow keys belong to the slider', () => {
+  const slider = document.body.appendChild(document.createElement('input'))
+  slider.type = 'range'
+  key('keydown', 'ArrowRight', {}, slider)
+  expect(isHeld('yawRight')).toBe(false)
+  key('keydown', 'KeyW', {}, slider)
+  expect(isHeld('forward')).toBe(true)
+  slider.remove()
+})

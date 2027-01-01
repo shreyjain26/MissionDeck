@@ -148,7 +148,7 @@
   }
 }
 
-/* On a phone: two icons in the corners. An open panel is flat and covers the view. */
+/* On a phone: two icons in the corners. An open panel is a drawer that slides up. */
 @media (max-width: 799px) {
   .place {
     top: 10px;
@@ -183,14 +183,34 @@
   }
 
   .place[data-open='true'] {
-    right: 10px;
-    bottom: 150px;
-    left: 10px;
+    top: 22%; /* the view stays visible above the drawer */
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 6;
   }
 
   .place[data-open='true'] .panel {
+    padding-bottom: calc(0.8em + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
     background: var(--glass-solid);
+    box-shadow: 0 -1px 0 var(--holo);
+    clip-path: none;
+  }
+
+  .place[data-open='true'] .corners {
+    display: none;
+  }
+
+  /* An arrow on the right of the title: press it to slide the drawer down. */
+  .place[data-open='true'] .heading button::after {
+    width: 0.6em;
+    height: 0.6em;
+    margin: -0.3em 0.3em 0 auto;
+    border: solid var(--holo);
+    border-width: 0 2px 2px 0;
+    content: '';
+    transform: rotate(45deg);
   }
 
   .beam {
@@ -198,10 +218,26 @@
   }
 }
 
-/* A phone on its side: closed panels are only icons. */
+/* A phone on its side. An open panel covers the status, so it must not shine through. */
 @media (max-height: 499px) {
   .place {
     top: 8px;
     bottom: 78px;
+  }
+
+  .place[data-open='true'] .panel {
+    background: var(--glass-solid);
+  }
+}
+
+@media (max-width: 799px) and (prefers-reduced-motion: no-preference) {
+  .place[data-open='true'] .panel {
+    animation: slide-up 0.3s ease-out;
+  }
+
+  @keyframes slide-up {
+    from {
+      transform: translateY(100%);
+    }
   }
 }
