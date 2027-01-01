@@ -6,7 +6,7 @@ Run with: uv run python -m pipeline.build
 from pathlib import Path
 
 from pipeline import download
-from pipeline.audio import Clip, join_clips, write_opus
+from pipeline.audio import Clip, join_clips, waveform, write_opus
 from pipeline.bodies import build_bodies, write_bodies
 from pipeline.constellations import (
     build_constellations,
@@ -15,6 +15,7 @@ from pipeline.constellations import (
 )
 from pipeline.database import write_database
 from pipeline.download import fetch
+from pipeline.landings import LANDINGS
 from pipeline.routes import build_routes, write_routes
 from pipeline.sites import SITES, write_sites
 from pipeline.stars import load_catalogue, select_stars, write_stars
@@ -79,25 +80,23 @@ def build(
     write_uranus_rings(out_dir)
     print("Textures: done")
 
-    mission = build_mission()
-    write_mission(mission, out_dir)
-    write_database(database, routes, SITES, [mission])
-    clips = [
-        Clip(
-            fetch(download.APOLLO_11_AUDIO_1, raw_dir),
-            start=to_seconds("102:11:33"),
-            lasts=1180,
-        ),
-        # This tape runs 0.3% fast: 989 seconds of tape cover 992 of mission.
-        Clip(
-            fetch(download.APOLLO_11_AUDIO_2, raw_dir),
-            start=to_seconds("102:31:14"),
-            lasts=992,
-        ),
-    ]
-    start, end = mission["start"], mission["start"] + mission["duration"]
-    write_opus(join_clips(clips, start, end), out_dir / "missions" / mission["audio"])
-    print(f"Apollo 11 landing: {len(mission['utterances'])} lines and audio")
+    missions = [build_mission(landing) for landing in LANDINGS]
+    write_database(database, routes, SITES, missions)
+    for landing, mission in zip(LANDINGS, missions, strict=True):
+        clips = [
+            Clip(
+                fetch(recording.source, raw_dir),
+                start=to_seconds(recording.start),
+                lasts=recording.lasts,
+            )
+            for recording in landing.recordings
+        ]
+        start, end = mission["start"], mission["start"] + mission["duration"]
+        sound = join_clips(clips, start, end)
+        write_opus(sound, out_dir / "missions" / mission["audio"])
+        # Only the website draws the sound, so the API's database doesn't have this.
+        write_mission({**mission, "waveform": waveform(sound)}, out_dir)
+        print(f"{mission['title']}: {len(mission['utterances'])} lines and audio")
 
 
 if __name__ == "__main__":

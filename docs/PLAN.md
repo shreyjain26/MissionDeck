@@ -232,22 +232,22 @@ FastAPI is the right choice: it’s light, typed with Pydantic, and generates an
 
 **Done when:** arriving at the Apollo 11 site starts the landing audio, each line appears as a chat bubble at the moment it’s spoken, and scrubbing or searching jumps both audio and chat to the same moment.
 
-- [ ] **6.1 Audio player.**
+- [x] **6.1 Audio player.**
   - Uses: the HTML `<audio>` element (simplest) or Web Audio API; Opus files served as static files.
   - How: the speaker panel has play/pause, a scrub bar showing mission time (e.g. “102:45:40” elapsed), volume and mute.
-- [ ] **6.2 One clock for everything.**
+- [x] **6.2 One clock for everything.**
   - Uses: a `missionClock` in the Zustand store, driven by the audio’s current time.
   - How: the chat, the scrub bar and any on-screen captions all read this clock. Never keep separate timers; that’s how audio and text drift apart.
-- [ ] **6.3 Message feed.**
+- [x] **6.3 Message feed.**
   - Uses: the utterances from the API; a virtualised list (`react-virtuoso`) so long transcripts stay fast.
   - How: each line appears as a bubble when the clock passes its time; Mission Control on one side, the crew on the other, speaker name and timestamp on each. Clicking a bubble seeks the audio to that line.
-- [ ] **6.4 Arrival triggers.**
+- [x] **6.4 Arrival triggers.**
   - Uses: the `arrived` event from Phase 3.
   - How: arriving at a site with a mission loads it and shows a “Play mission audio” button. Browsers block audio that starts without a click, so the user presses it once.
-- [ ] **6.5 Search.**
+- [x] **6.5 Search.**
   - Uses: the `/search` endpoint.
   - How: a search box in the message panel; picking a result seeks to that moment and, if needed, flies the ship to the site first.
-- [ ] **6.6 Small extras that make it feel alive.**
+- [x] **6.6 Small extras that make it feel alive.**
   - Uses: the mission clock.
   - How: show the countdown to landing; dim the cockpit lights briefly at “The Eagle has landed”; a short glossary for terms like “GET” or “1202 alarm” shown on hover.
 
@@ -255,25 +255,27 @@ FastAPI is the right choice: it’s light, typed with Pydantic, and generates an
 
 **Done when:** the site is live at a public URL, loads its first view in under 5 seconds on a normal connection, runs at 60 FPS on your laptop and at least 30 FPS on a mid-range phone.
 
-- [ ] **7.1 Measure first.**
+*Finished, with three differences: the maps are WebP instead of KTX2, the API is ready but has no host because the site doesn't need it, and the phone was only imitated. See `DECISIONS.md` and `perf.md`. Still open: the frame rate on a real mid-range phone.*
+
+- [x] **7.1 Measure first.**
   - Uses: drei `<Stats>`, Chrome DevTools Performance tab, Lighthouse.
   - How: record FPS, load time and download size before changing anything; keep the numbers in `docs/perf.md`.
-- [ ] **7.2 Smaller textures.**
+- [x] **7.2 Smaller textures.**
   - Uses: KTX2 compressed textures (`gltf-transform` or `toktx`), drei `useKTX2`.
   - How: 2K textures by default, 4K only on desktop when close to a body.
-- [ ] **7.3 Load in stages.**
+- [x] **7.3 Load in stages.**
   - Uses: React `Suspense`, dynamic imports.
   - How: show the star field first, then planets, then mission audio only when needed. A simple loading screen styled as “systems starting”.
-- [ ] **7.4 Adapt to the device.**
+- [x] **7.4 Adapt to the device.**
   - Uses: drei `<PerformanceMonitor>` and `<AdaptiveDpr>`.
   - How: lower resolution and turn off bloom automatically when FPS drops.
-- [ ] **7.5 Mobile layout.**
+- [x] **7.5 Mobile layout.**
   - Uses: CSS media queries; touch input from Phase 3.
   - How: the view fills the screen; destinations, star map, speaker and messages become slide-up drawers; flight controls become a touch pad.
-- [ ] **7.6 Deploy.**
+- [x] **7.6 Deploy.**
   - Uses: Cloudflare Pages for the web app and static data; a small Python host for FastAPI (check current free tiers, e.g. Fly.io or Render); GitHub Actions for builds.
   - How: `main` deploys automatically; the API URL comes from an environment variable.
-- [ ] **7.7 Credits and README.**
+- [x] **7.7 Credits and README.**
   - Uses: `docs/DATA_SOURCES.md`.
   - How: an in-app “Credits” page (NASA, Apollo in Real Time, HYG and constellation data, texture sources), plus a README with a GIF, the tech story (scale system, safety rebound, audio sync) and your performance numbers.
 

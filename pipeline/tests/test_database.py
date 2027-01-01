@@ -10,6 +10,7 @@ ROUTE = {"id": "r", "kind": "body", "group": "Here", "name": "R", "fact": "Round
 ROUTE |= {"arrival_km": [1, 2, 3], "look_at_km": [0, 0, 0], "radius_km": None}
 ROUTE |= {"constellation": None}
 MISSION = {"id": "m", "title": "Test", "site": "s", "start": 5, "duration": 9}
+MISSION |= {"landing": 6, "landed_call": 7}
 MISSION |= {"audio": "m.opus", "speakers": {"A": {"name": "Ann"}}}
 MISSION |= {"utterances": [{"time": 1, "speaker": "A", "text": "We landed"}]}
 

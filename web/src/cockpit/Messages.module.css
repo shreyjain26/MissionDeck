@@ -1,0 +1,80 @@
+.messages {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.5em 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.messages:focus-visible {
+  outline: 2px solid var(--holo);
+}
+
+.messages li {
+  display: flex;
+  margin-top: 0.5em;
+}
+
+.messages li[data-side='crew'] {
+  justify-content: flex-end;
+}
+
+.messages button {
+  max-width: 90%;
+  padding: 0.45em 0.7em;
+  border-radius: 9px 9px 9px 2px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.messages li[data-side='crew'] button {
+  border-radius: 9px 9px 2px;
+  background: var(--chosen);
+}
+
+/* The announcer explains. He is not on the radio with the crew. */
+.messages li[data-speaker='PAO'] button {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.messages li[aria-current] button {
+  border-color: var(--holo);
+}
+
+.messages button:hover {
+  border-color: var(--holo);
+}
+
+.from {
+  display: flex;
+  gap: 0.9em;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.messages abbr {
+  text-decoration: underline dotted var(--holo);
+  text-underline-offset: 2px;
+  cursor: help;
+}
+
+.quiet {
+  color: var(--muted);
+  font-style: italic;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .messages li[aria-current] button {
+    animation: appear 0.25s ease-out;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

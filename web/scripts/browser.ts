@@ -14,7 +14,8 @@ export async function openPage(url: string, options: { calm?: boolean } = {}) {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
 
-  await page.goto(url, { waitUntil: 'networkidle' }) // the maps and stars have arrived
+  // On a slow computer the picture gets simpler after a while, so switch that off here.
+  await page.goto(`${url}?fixed-quality`, { waitUntil: 'networkidle' }) // the maps and stars have arrived
   await page.waitForSelector('canvas')
   return { browser, page, errors }
 }

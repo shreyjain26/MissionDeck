@@ -1,13 +1,14 @@
 import { useFrame, useLoader } from '@react-three/fiber'
-import { type ReactNode, useMemo, useRef } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef } from 'react'
 import { type Group, type Mesh, SRGBColorSpace, TextureLoader } from 'three'
 import type { BodyData } from '../world/bodies'
 import { KM_PER_UNIT } from '../world/coords'
 import { globeOrientation } from '../world/globe'
 import { placeBody } from './placeBody'
+import { useStartup } from './startupStore'
 import { useReducedMotion } from './useReducedMotion'
+import { useSharpMap } from './useSharpMap'
 
-const MAP_SIZE = window.innerWidth < 800 ? '2k' : '4k' // smaller maps on phones
 const SPIN_SPEED_UP = 60 // an hour of real turning takes a minute
 const TWO_PI = Math.PI * 2
 
@@ -26,11 +27,14 @@ export default function Planet({
   startsTurned = 0,
   children,
 }: Props) {
-  const map = useLoader(TextureLoader, `/data/textures/${body.id}_${MAP_SIZE}.jpg`, undefined)
+  const smallMap = useLoader(TextureLoader, `/data/textures/${body.id}_2k.webp`)
+  const map = useSharpMap(body) ?? smallMap
   const globe = useRef<Group>(null)
   const surface = useRef<Mesh>(null)
   const reducedMotion = useReducedMotion()
   const orientation = useMemo(() => globeOrientation(body), [body])
+
+  useEffect(() => useStartup.setState({ planets: true }), [])
 
   useFrame((state, delta) => {
     if (!globe.current || !surface.current) return

@@ -10,6 +10,7 @@ def test_mission(client: TestClient) -> None:
     assert mission["title"] == "Apollo 11 landing"
     assert mission["site"]["name"] == "Sea of Tranquility"
     assert mission["speakers"]["CC"]["name"] == "Charlie Duke"
+    assert mission["landing"] == 1070
 
 
 def test_all_utterances(client: TestClient) -> None:

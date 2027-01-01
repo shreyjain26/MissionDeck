@@ -12,7 +12,8 @@
     "test": "vitest run",
     "gen:api": "uv run python -m api.schema",
     "shot": "node scripts/shot.ts",
-    "shot:compare": "node scripts/compare-shots.ts"
+    "shot:compare": "node scripts/compare-shots.ts",
+    "measure": "node scripts/measure.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

@@ -65,7 +65,14 @@ export function wantsControl(): boolean {
 
 /** Is the visitor typing in a box or using a menu? Then the keys are not for the ship. */
 export const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && target.closest('input, select, textarea') !== null
+  target instanceof HTMLElement &&
+  target.closest('input:not([type=range]), select, textarea') !== null
+
+/** The arrow keys move a slider. All other keys still fly the ship. */
+const movesSlider = (event: KeyboardEvent) =>
+  event.code.startsWith('Arrow') &&
+  event.target instanceof HTMLInputElement &&
+  event.target.type === 'range'
 
 /** Starts listening to the keyboard. Returns a function that stops again. */
 export function listenToKeyboard(): () => void {
@@ -73,7 +80,7 @@ export function listenToKeyboard(): () => void {
     const action = KEYS[event.code]
     // Leave shortcuts such as Cmd+S and Ctrl+W to the browser.
     if (!action || event.metaKey || event.ctrlKey || event.altKey) return
-    if (isTyping(event.target)) return
+    if (isTyping(event.target) || movesSlider(event)) return
     event.preventDefault() // the arrow keys must not scroll the page
     press(event.code, action)
   }

@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from api.database import database_path
 from api.main import app
 from pipeline.database import write_database
+from pipeline.landings import LANDINGS
 from pipeline.sites import SITES
 from pipeline.transcript import build_mission
 
@@ -27,9 +28,10 @@ ROUTES = [
 
 @pytest.fixture(scope="session")
 def database_file(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A small database with the real transcript, so no downloads are needed."""
+    """A small database with the real transcripts, so no downloads are needed."""
     path = tmp_path_factory.mktemp("database") / "test.db"
-    write_database(path, ROUTES, SITES, [build_mission()])
+    missions = [build_mission(landing) for landing in LANDINGS]
+    write_database(path, ROUTES, SITES, missions)
     return path
 
 

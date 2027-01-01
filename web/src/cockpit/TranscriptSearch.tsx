@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { searchTranscripts } from '../api/client'
 import type { SearchResult } from '../api/types'
-import { useMissionClock } from '../mission/missionClock'
+import { getMission, searchLines } from '../mission/missions'
+import { openMission } from '../mission/player'
 import { useShipStore } from '../ship/shipStore'
 import { getDestination } from '../world/destinations'
 import { formatMissionTime } from './format'
@@ -10,18 +11,19 @@ import Icon from './Icon'
 
 const WAIT_MS = 250 // search when the typing pauses, not after every letter
 
-type Answer = { words: string; results: SearchResult[] | 'offline' }
+type Answer = { words: string; results: SearchResult[] }
 
-export default function TranscriptSearch() {
+// Finds the moment when something was said. The children are shown while nobody is searching.
+export default function TranscriptSearch({ children }: { children?: ReactNode }) {
   const [words, setWords] = useState('')
   const [answer, setAnswer] = useState<Answer | null>(null)
-  const jumpTo = useMissionClock((state) => state.jumpTo)
 
   useEffect(() => {
     if (!words.trim()) return
     let outdated = false // a slow answer to an earlier search must not replace a newer one
     const timer = setTimeout(async () => {
-      const results = await searchTranscripts(words).catch(() => 'offline' as const)
+      // Without the API, search the transcript that is built into the site.
+      const results = await searchTranscripts(words).catch(() => searchLines(words))
       if (!outdated) setAnswer({ words, results })
     }, WAIT_MS)
     return () => {
@@ -30,8 +32,10 @@ export default function TranscriptSearch() {
     }
   }, [words])
 
-  const open = ({ mission, time, site }: SearchResult) => {
-    jumpTo(mission, time)
+  const open = ({ mission: id, time, site }: SearchResult) => {
+    const mission = getMission(id)
+    if (mission) openMission(mission, time)
+    setWords('') // show the messages again
     const { orbiting, trip, flyTo } = useShipStore.getState()
     if ((trip?.destination ?? orbiting)?.id !== site) flyTo(getDestination(site))
   }
@@ -52,12 +56,9 @@ export default function TranscriptSearch() {
         />
       </label>
       <div role="status">
-        {results === 'offline' && (
-          <p>Search needs the MissionDeck API, and it isn't reachable right now.</p>
-        )}
-        {Array.isArray(results) && results.length === 0 && <p>Nobody said “{answer?.words}”.</p>}
+        {results?.length === 0 && <p>Nobody said “{answer?.words}”.</p>}
       </div>
-      {Array.isArray(results) && (
+      {results && (
         <ul className={styles.results}>
           {results.map((result) => (
             <li key={`${result.mission}-${result.time}-${result.snippet}`}>
@@ -72,6 +73,7 @@ export default function TranscriptSearch() {
           ))}
         </ul>
       )}
+      {!words.trim() && children}
     </>
   )
 }

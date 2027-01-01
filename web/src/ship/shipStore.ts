@@ -31,7 +31,7 @@ export type ShipState = {
   rebound: Rebound | null // only in rebound mode
   orbiting: Destination | null // the body the ship is circling
   manoeuvre: Manoeuvre // what it does at that body
-  arrived: Destination | null // set on arrival; Phase 6 starts the mission audio from this
+  arrived: Destination | null // set on arrival; arrivals.ts loads the mission audio then
   warning: string | null // what the ship is too close to
   cabinLights: boolean
 

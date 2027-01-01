@@ -22,6 +22,8 @@ export type Mission = {
   site: Site
   start: number
   duration: number
+  landing: number
+  landed_call: number
   audio: string
   speakers: Record<string, Speaker>
 }

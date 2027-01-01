@@ -36,22 +36,40 @@
   font-size: 11px;
 }
 
-/* Two rows. The groups dissolve, so the buttons share one grid. */
-@media (max-width: 799px) {
+/* On a phone: speed under the left thumb, the pad under the right one. */
+@media (max-width: 799px), (max-height: 499px) {
   .controls {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
     box-sizing: border-box;
-    width: calc(100% - 20px);
+    width: min(calc(100% - 20px), 430px);
+    border-color: transparent;
+    background: none;
+    pointer-events: none; /* between the buttons, a finger still drags the view */
+  }
+
+  .controls > * {
+    pointer-events: auto;
   }
 
   .group {
-    display: contents;
+    flex-direction: column;
   }
 
-  .controls button {
-    width: auto;
+  .controls .group button {
+    width: 54px;
     height: 44px;
+    background: var(--glass-solid);
+  }
+
+  .group kbd {
+    display: none;
+  }
+}
+
+/* Upright, what the ship is doing is shown just above the dashboard. Leave room for it. */
+@media (max-width: 799px) {
+  .controls {
+    margin-bottom: 42px;
   }
 }

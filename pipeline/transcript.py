@@ -8,37 +8,47 @@ import csv
 import json
 from pathlib import Path
 
-TRANSCRIPT = Path(__file__).parent / "missions" / "apollo11-landing.csv"
+from pipeline.landings import Landing
 
-# Mission time: hours, minutes and seconds since launch.
-START = "102:27:50"
-END = "102:47:40"
-
-SPEAKERS = {
-    "CDR": {"name": "Neil Armstrong", "role": "Commander", "side": "crew"},
-    "LMP": {"name": "Buzz Aldrin", "role": "Lunar module pilot", "side": "crew"},
-    "CMP": {"name": "Michael Collins", "role": "Command module pilot", "side": "crew"},
-    "CC": {"name": "Charlie Duke", "role": "CapCom", "side": "ground"},
-    "PAO": {"name": "Public Affairs", "role": "Announcer", "side": "ground"},
-}
+TRANSCRIPTS = Path(__file__).parent / "missions"
 
 
-def to_seconds(mission_time: str) -> int:
+def to_seconds(mission_time: str) -> float:
     hours, minutes, seconds = mission_time.split(":")
-    return int(hours) * 3600 + int(minutes) * 60 + int(seconds)
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
 
 
-def build_mission(path: Path = TRANSCRIPT) -> dict:
-    """`time` is seconds into the audio; add `start` to get mission time."""
-    start, end = to_seconds(START), to_seconds(END)
+def speakers_of(landing: Landing) -> dict[str, dict[str, str]]:
+    return {
+        "CDR": {"name": landing.commander, "role": "Commander", "side": "crew"},
+        "LMP": {
+            "name": landing.lunar_module_pilot,
+            "role": "Lunar module pilot",
+            "side": "crew",
+        },
+        "CMP": {
+            "name": landing.command_module_pilot,
+            "role": "Command module pilot",
+            "side": "crew",
+        },
+        "CC": {"name": landing.capcom, "role": "CapCom", "side": "ground"},
+        "PAO": {"name": "Public Affairs", "role": "Announcer", "side": "ground"},
+    }
+
+
+def build_mission(landing: Landing, folder: Path = TRANSCRIPTS) -> dict:
+    """`time`, `landing` and `landed_call` are seconds into the audio; add `start` to get mission time."""
+    path = folder / f"{landing.id}.csv"
+    speakers = speakers_of(landing)
+    start, end = int(to_seconds(landing.start)), int(to_seconds(landing.end))
     utterances = []
     previous = start
     with path.open(encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
-            time = to_seconds(row["time"])
+            time = int(to_seconds(row["time"]))
             if not previous <= time < end:
                 raise ValueError(f"{row['time']} is out of order or out of range")
-            if row["speaker"] not in SPEAKERS:
+            if row["speaker"] not in speakers:
                 raise ValueError(f"Unknown speaker {row['speaker']} at {row['time']}")
             utterances.append(
                 {"time": time - start, "speaker": row["speaker"], "text": row["text"]}
@@ -46,13 +56,15 @@ def build_mission(path: Path = TRANSCRIPT) -> dict:
             previous = time
 
     return {
-        "id": "apollo11-landing",
-        "title": "Apollo 11 landing",
-        "site": "apollo11",
+        "id": landing.id,
+        "title": landing.title,
+        "site": landing.site,
         "start": start,
         "duration": end - start,
-        "audio": "apollo11-landing.opus",
-        "speakers": SPEAKERS,
+        "landing": int(to_seconds(landing.contact)) - start,
+        "landed_call": int(to_seconds(landing.landed_call)) - start,
+        "audio": f"{landing.id}.opus",
+        "speakers": speakers,
         "utterances": utterances,
     }
 

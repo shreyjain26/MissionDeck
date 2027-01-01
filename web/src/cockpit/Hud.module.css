@@ -87,6 +87,21 @@
   gap: 10px;
 }
 
+/* What is being said, like the words below a film. */
+.caption {
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: var(--glass-solid);
+  font-size: 14px;
+  line-height: 1.4;
+  text-shadow: none;
+}
+
+.caption b {
+  color: var(--holo);
+  font-weight: 500;
+}
+
 /* Readable in front of a bright wormhole too. */
 .buttons button {
   background: var(--glass-solid);
